@@ -16,6 +16,7 @@
   body{
     --screen:100vh;
     --controls:0px;
+    --transport:0px;
     --pad:clamp(52px,14vh,72px);
     background:#07070b;
     color:#eee;
@@ -32,7 +33,7 @@
   body.touch.inRun{--controls:calc(var(--pad) + 20px + env(safe-area-inset-bottom,0px))}
   #stage{
     position:relative;
-    width:min(100%,calc((var(--screen) - var(--controls)) * 16 / 9));
+    width:min(100%,calc((var(--screen) - var(--controls) - var(--transport)) * 16 / 9));
     aspect-ratio:16 / 9;
     container-type:inline-size;
     flex:none;
@@ -89,7 +90,7 @@
   #stage.menu{width:100%;height:var(--screen);container-type:size}
   #stage.menu #game{position:absolute;inset:0}
   #modes{
-    --card:min(40cqw,51cqh,450px);
+    --card:min(29cqw,51cqh,410px);
     position:absolute;inset:0;align-content:center;justify-items:center;
     color:#251932;font-family:"Avenir Next",Trebuchet MS,sans-serif;
     text-align:center;
@@ -141,6 +142,9 @@
   #afterBtn{background:#251b43;color:#fff7db}
   #afterBtn .modeStats span,#afterBtn .modeInfo::after{background:#ffeba8;color:#251b43}
   #afterBtn .modeInfo::before{border-left-color:#251b43}
+  #encoreBtn{background:#4a153d;color:#fff2d8}
+  #encoreBtn .modeStats span,#encoreBtn .modeInfo::after{background:#92ffed;color:#36112c}
+  #encoreBtn .modeInfo::before{border-left-color:#36112c}
   .mode:focus-visible{outline:.2em solid white;outline-offset:.24em}
   @media (hover:hover){.mode:hover{transform:translateY(-.18em)}}
   .mode:active{transform:translateY(.2em);box-shadow:0 .12em #291837}
@@ -150,13 +154,13 @@
   }
   body.touch .desktopKeys,body:not(.touch) .touchKeys{display:none}
   @container (aspect-ratio < 1/1){
-    #modes{--card:min(85cqw,40cqh,440px)}
+    #modes{--card:min(86cqw,28cqh,370px)}
     #modes h1{font-size:calc(var(--card) * .12)}
     .modeChoices{flex-direction:column}
     .menuKeys{margin-top:calc(var(--card) * .085);max-width:92%}
   }
   @container (height < 480px) and (aspect-ratio >= 1/1){
-    #modes{--card:min(43cqw,57cqh);padding-top:24px}
+    #modes{--card:min(29cqw,56cqh);padding-top:24px}
     #modes h1{font-size:min(8cqw,9cqh)}
     #modePrompt{margin:2.5cqh 0}
     .menuKeys{margin-top:4.5cqh}
@@ -271,6 +275,34 @@
   }
   .tbtn.active{transform:scale(.93);border-color:currentColor;box-shadow:inset 0 0 0 40px var(--pad-bg)}
   #btnJ{margin-left:auto;font-size:27px}
+  body.inRun.encore{--transport:50px}
+  #transport{display:none}
+  body.encore.inRun:not(.playing) #transport{visibility:hidden}
+  body.encore.inRun #transport{
+    height:var(--transport);display:flex;align-items:center;justify-content:center;gap:7px;
+    width:100%;background:#100d1e;color:#fff4da;font:700 13px "Avenir Next",Trebuchet MS,sans-serif;
+  }
+  #transport button{
+    background:#32243d;color:inherit;border:1px solid #644660;border-radius:10px;
+    font:inherit;padding:0 14px;height:40px;cursor:pointer;touch-action:manipulation;
+  }
+  #transport #saveEcho{background:#a5ffeb;color:#192334;border-color:transparent}
+  #transport button:disabled{opacity:.55;cursor:default}
+  #transport kbd{font:inherit;margin-right:.6em;opacity:.72}
+  .touch #transport kbd{display:none}
+  #echoCount{margin-left:.5em;font-variant-numeric:tabular-nums}
+  @container (height < 685px) and (aspect-ratio < 1/1){
+    #modes{--card:min(84cqw,37cqh);padding-top:36px}
+    .mode svg{width:43%;height:100%;position:absolute;object-fit:cover}
+    .mode{display:flex;align-items:stretch;width:min(90cqw,390px);min-height:20cqh}
+    .modeInfo{margin-left:43%;width:57%;padding-top:2.8em}
+    .modeStats{left:46%;right:.6em}
+    #modes h1{font-size:min(9cqw,6cqh)}
+  }
+  @media (max-width:480px){
+    #transport button{padding:0 10px}
+    #transport kbd{display:none}
+  }
 </style>
 </head>
 <body>
@@ -338,9 +370,35 @@
         <span class="modeStats" id="afterglowStats"><span class="roomCount"></span><span class="best"></span></span>
         <span class="modeInfo"><strong id="afterglowName">Afterglow</strong><small id="afterglowDesc">Walk on your last jump.</small></span>
       </button>
+      <button id="encoreBtn" class="mode" type="button" aria-labelledby="encoreName" aria-describedby="encoreStats encoreDesc">
+        <svg aria-hidden="true" viewBox="0 -24 400 202" fill="none">
+          <defs>
+            <linearGradient id="wings" x2="0" y2="1">
+              <stop stop-color="#330f38"/><stop offset="1" stop-color="#c24164"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#wings)" d="M0-24h400v202H0z"/>
+          <path fill="#ffce86" opacity=".23" d="M57-24h26l135 184H41zm252 0h25l-17 184H132z"/>
+          <path fill="#881944" d="M0-24h160Q93 58 28 84l12 76H0zm400 0H240q67 82 132 108l-12 76h40z"/>
+          <path stroke="#ffb770" stroke-width="3" d="M-8 82Q95 59 160-24M408 82Q305 59 240-24"/>
+          <path stroke="#ffe39b" stroke-width="3" stroke-linecap="round" d="M59 88v10m-5-5h10m189-49v12m-6-6h12M144 53v7m-3-4h6"/>
+          <use href="#door" x="343" y="160" style="color:#ffdb87"/>
+          <path fill="#36112c" d="M0 160h400v18H0z"/>
+          <path stroke="#ffb770" stroke-width="4" d="M0 160h400"/>
+          <path stroke="#a2ffe9" stroke-width="3" stroke-dasharray="3 6" d="M68 150q65-97 130-40"/>
+          <use href="#buddy" x="104" y="160" fill="#59f2da" opacity=".7"/>
+          <use href="#buddy" x="180" y="124" fill="#ffa0cc" opacity=".84"/>
+          <use href="#buddy" x="232" y="95" fill="#fff6d6"/>
+          <path stroke="#9bffee" stroke-width="5" stroke-linecap="round" d="M75 158h58"/>
+          <path stroke="#ffdc86" stroke-width="5" stroke-linecap="round" d="M284 87V55l22-6v32"/>
+          <g fill="#ffdc86"><ellipse cx="278" cy="87" rx="9" ry="6"/><ellipse cx="300" cy="81" rx="9" ry="6"/></g>
+        </svg>
+        <span class="modeStats" id="encoreStats"><span class="roomCount"></span><span class="best"></span></span>
+        <span class="modeInfo"><strong id="encoreName">Encore</strong><small id="encoreDesc">Team up with past selves.</small></span>
+      </button>
     </div>
     <p class="menuKeys desktopKeys">← → Choose &nbsp; · &nbsp; Enter / Space Play &nbsp; · &nbsp; A D Move &nbsp; · &nbsp; W Jump &nbsp; · &nbsp; R Restart &nbsp; · &nbsp; M Mute</p>
-    <p class="menuKeys touchKeys">Tap either card to play</p>
+    <p class="menuKeys touchKeys">Tap a card to play</p>
   </div>
   <div id="victory">
     <button id="winBtn" class="uiBtn pulse" type="button">Try Again</button>
@@ -352,6 +410,11 @@
   <button id="quitBtn" type="button">Quit</button>
   <button id="hintsBtn" type="button" role="switch" aria-checked="false" hidden>Game hints<span aria-hidden="true"></span></button>
   <div id="verLabel">ver.2.276</div>
+</div>
+<div id="transport" role="group" aria-label="Encore controls">
+  <button id="saveEcho" type="button"><kbd>R</kbd>Save echo<span id="echoCount"></span></button>
+  <button id="undoEcho" type="button"><kbd>Z</kbd>Undo</button>
+  <button id="retryEcho" type="button"><kbd>T</kbd>Retry</button>
 </div>
 <div id="touch" aria-hidden="true">
   <button class="tbtn" id="btnL" tabindex="-1">←</button>
@@ -732,6 +795,7 @@
   }
 
   const CLASSIC_BEST = 'mono-rooms.best.v3';
+  const ENCORE_BEST = 'encore.best.v1';
   const GLOW_BEST = 'afterglow.best.v2';
   function loadBest(key = CLASSIC_BEST) {
     try {
@@ -864,6 +928,83 @@
       ],
       keys: [{ x: 113, y: 118 }], exit: { x: 24, base: 176 },
       hint: 'LIGHT BOTH PLATES BELOW', nextHint: 'LEAP LEFT THROUGH THE KEY'
+    }
+  ];
+
+  // Encore balconies are one-way. A numbered balcony needs the matching pad.
+  const balcony = (x, y, w, pad) => ({ x, y, w, h: 16, pad });
+  const pad = (x, base = 460) => ({ x, base });
+  const duet = (x, y, u, v) => [{ x, y }, { x: u, y: v }];
+  const pit = (x, w) => ({ x, w, base: 460 });
+  const ENCORE = [
+    {
+      name: 'Split Bill', hue: 330, slots: 2, spawn: { x: 468, foot: 460 },
+      solids: [floor(0, 960)], spikes: [pit(248, 96), pit(616, 96)],
+      pads: [pad(132), pad(828)],
+      movers: [balcony(550, 356, 161, 0), balcony(763, 255, 197, 1)],
+      keys: [{ x: 746, y: 210 }], exit: { x: 870, base: 255 },
+      hint: 'SAVE AN ECHO ON EACH PAD · CLIMB THE LIT STEPS'
+    },
+    {
+      name: 'Air Steps', hue: 268, slots: 2, spawn: { x: 72, foot: 460 },
+      solids: [floor(0, 960)], spikes: [pit(265, 396)],
+      movers: [balcony(576, 165, 384)], keys: [{ x: 482, y: 100 }],
+      exit: { x: 866, base: 165 },
+      hint: 'SAVE MID-JUMP · LAND ON YOUR ECHO’S HEAD'
+    },
+    {
+      name: 'Crossfade', hue: 198, slots: 2, spawn: { x: 468, foot: 460 },
+      solids: [floor(0, 960)], spikes: [pit(248, 96), pit(630, 116)],
+      pads: [pad(132), pad(846, 254)],
+      movers: [balcony(546, 356, 164, 0), balcony(748, 254, 212),
+        balcony(446, 245, 187, 1), balcony(0, 154, 403)],
+      keys: [{ x: 391, y: 113 }], exit: { x: 76, base: 154 },
+      hint: 'HOLD THE HIGH PAD · DOUBLE BACK ABOVE THE STAGE'
+    },
+    {
+      name: 'Mirror Duet', hue: 350, slots: 1, spawn: { x: 468, foot: 460 },
+      solids: [floor(0, 960)], spikes: [pit(235, 132), pit(593, 132)],
+      movers: [balcony(0, 357, 246), balcony(714, 357, 246), balcony(526, 249, 144)],
+      duets: [duet(293, 315, 667, 315), duet(127, 225, 833, 225)],
+      exit: { x: 564, base: 249 },
+      hint: 'PLAY BOTH MATCHING NOTES TOGETHER · MIRROR YOUR RUN'
+    },
+    {
+      name: 'Two Voices', hue: 224, slots: 2, spawn: { x: 64, foot: 460 },
+      solids: [floor(0, 960)], spikes: [pit(340, 104), pit(650, 90)],
+      pads: [pad(861)], movers: [balcony(332, 262, 188), balcony(625, 262, 154), balcony(804, 156, 156, 0)],
+      duets: [duet(390, 311, 390, 235), duet(698, 315, 698, 237)],
+      exit: { x: 871, base: 156 },
+      hint: 'BUILD A STEP · RECORD THE LOW PART BEFORE THE HIGH ONE'
+    },
+    {
+      name: 'Refrain', hue: 313, slots: 1, spawn: { x: 468, foot: 460 },
+      solids: [floor(0, 960)], spikes: [pit(238, 117), pit(605, 117)],
+      movers: [balcony(0, 353, 246), balcony(714, 353, 246), balcony(257, 248, 153),
+        balcony(550, 248, 153), balcony(430, 148, 100)],
+      duets: [duet(295, 315, 665, 315), duet(192, 229, 768, 229), duet(335, 129, 625, 129)],
+      keys: [{ x: 107, y: 311 }, { x: 831, y: 311 }], exit: { x: 456, base: 148 },
+      hint: 'ECHOES CAN TAKE KEYS · TURN INWARD ON THE SECOND BEAT'
+    },
+    {
+      name: 'High Wire', hue: 178, slots: 3, spawn: { x: 468, foot: 460 },
+      solids: [floor(0, 960)], spikes: [pit(236, 117), pit(604, 117)],
+      pads: [pad(132), pad(833, 350)],
+      movers: [balcony(714, 350, 246, 0), balcony(544, 262, 145, 1), balcony(0, 148, 281)],
+      keys: [{ x: 210, y: 82 }], duets: [duet(293, 315, 667, 315)],
+      exit: { x: 83, base: 148 },
+      hint: 'DUET FIRST · SAVE A THIRD ECHO BETWEEN THE HIGH LEDGES'
+    },
+    {
+      name: 'Curtain Call', hue: 12, slots: 3, spawn: { x: 468, foot: 460 },
+      solids: [floor(0, 960)], spikes: [pit(231, 124), pit(605, 124)],
+      pads: [pad(117, 350), pad(843, 350)],
+      movers: [balcony(0, 350, 244), balcony(716, 350, 244),
+        balcony(244, 350, 236, 0), balcony(480, 350, 236, 1), balcony(665, 150, 295)],
+      keys: [{ x: 653, y: 89 }],
+      duets: [duet(292, 315, 668, 315), duet(382, 323, 578, 323)],
+      exit: { x: 855, base: 150 },
+      hint: 'WAIT ON THE BRIDGE · RECORD A JUMP · RIDE IT UP'
     }
   ];
 
@@ -2513,6 +2654,7 @@
     practice: false,
     rooms: ROOMS,
     afterBest: loadBest(GLOW_BEST),
+    encoreBest: loadBest(ENCORE_BEST),
     best: loadBest()
   };
 
@@ -2552,7 +2694,7 @@
       period: m.period || 3.5,
       phase: m.phase || 0,
       t: 0, dx: 0, dy: 0,
-      kind: 'mover'
+      pad: m.pad, kind: 'mover'
     }));
     const spikes = (def.spikes || []).map((s, i) => {
       // A strip can either be auto-divided into same-size spikes, or list an
@@ -2611,12 +2753,20 @@
       playerOutline: '#1a1031', doorOuter: '#ffe59d', doorInner: '#281e4b',
       doorGlow: 'rgba(255,190,96,.45)'
     });
-    quitBtn.classList.toggle('night', game.rooms === AFTERGLOW);
+    if (game.rooms === ENCORE) Object.assign(pal, {
+      solid: '#20122f', solidTop: '#efb986', solidEdge: '#0d0b21',
+      hazard: '#fe586c', hazardEdge: '#ffb7aa', player: '#fffbe4',
+      playerOutline: '#1b1024', eye: '#1b1024', doorOuter: '#ffda83',
+      doorInner: '#28132e', doorGlow: 'rgba(255,190,96,.45)', text: '#fff4df'
+    });
+    document.body.classList.toggle('encore', game.rooms === ENCORE);
+    quitBtn.classList.toggle('night', game.rooms !== ROOMS);
     game.roomIndex = i;
     game.def = def;
     game.pal = pal;
     game.level = buildLevel(def);
-    game.backdrop = game.rooms === AFTERGLOW
+    if (game.rooms === ENCORE) setupEncore([]);
+    game.backdrop = game.rooms === ENCORE ? theatre(def.hue, i) : game.rooms === AFTERGLOW
       ? nightSky(def.hue, i, def.moonX) : makeBackdrop(pal, def.hue * 131 + i * 977, def);
     game.floaters = makeFloaters(def.hue * 17 + i * 53);
     game.roomT = 0;
@@ -2654,9 +2804,125 @@
   /* ------------------------------------------------------------------ */
   /*  flow                                                              */
   /* ------------------------------------------------------------------ */
+  // Positions, rather than inputs, keep every take identical even if a later
+  // echo changes the platforms. Playback starts on the first movement.
+  const saveEcho = document.getElementById('saveEcho');
+  const undoEcho = document.getElementById('undoEcho');
+  const retryEcho = document.getElementById('retryEcho');
+  const echoCount = document.getElementById('echoCount');
+
+  function setupEncore(tracks) {
+    const lvl = game.level, def = game.def;
+    lvl.exit.trigger.w = lvl.exit.w;
+    lvl.encore = {
+      tracks, tape: [], tick: 0, started: false,
+      pads: (def.pads || []).map(p => ({ ...p, on: false })),
+      pairs: (def.duets || []).map(points => ({
+        notes: points.map(p => ({ ...p, hits: [] })), lit: false
+      })),
+      cast: tracks.map((track, i) => ({
+        ...track[0], w: 24, h: 32, dx: 0, dy: 0, echo: i + 1, frame: 0
+      }))
+    };
+    for (const m of lvl.movers) m.off = m.pad != null;
+    lvl.movers.push(...lvl.encore.cast);
+    echoCount.textContent = tracks.length + '/' + def.slots;
+    saveEcho.disabled = tracks.length === def.slots;
+    undoEcho.disabled = !tracks.length;
+  }
+
+  function rewind(action) {
+    if (game.rooms !== ENCORE || game.state !== 'play') return;
+    const { tracks, tape, started } = game.level.encore;
+    if (action === 'save') {
+      if (!started || tracks.length >= game.def.slots) return;
+      tracks.push(tape);
+    } else if (action === 'undo') {
+      if (!tracks.length) return;
+      tracks.pop();
+    }
+    clearInput();
+    game.particles = [];
+    game.shake = 0;
+    game.roomT = 0;
+    game.level = buildLevel(game.def);
+    setupEncore(tracks);
+    resetPlayer();
+    Sound.ui();
+  }
+
+  for (const [button, action] of [[saveEcho, 'save'], [undoEcho, 'undo'], [retryEcho, 'retry']]) {
+    button.addEventListener('click', () => {
+      button.blur();
+      rewind(action);
+    });
+  }
+
+  function pose(p) {
+    return { x: p.x, y: p.y, facing: p.facing };
+  }
+
+  function playEchoes(e, p) {
+    if (!e.started && (input.left || input.right || input.queue)) {
+      e.started = true;
+      e.tape.push({ ...pose(p), tick: 0 });
+    }
+    if (!e.started) return;
+    e.tick++;
+    e.cast.forEach((actor, i) => {
+      const track = e.tracks[i];
+      if (track[actor.frame + 1]?.tick === e.tick) actor.frame++;
+      const next = track[actor.frame];
+      actor.dx = next.x - actor.x;
+      actor.dy = next.y - actor.y;
+      Object.assign(actor, next);
+    });
+  }
+
+  function onPad(actor, pad) {
+    return Math.abs(actor.x + 12 - pad.x) <= 43 && Math.abs(actor.y + 32 - pad.base) < 6;
+  }
+
+  function cueEncore(lvl, player) {
+    const e = lvl.encore;
+    if (!e.started) return;
+    const cast = [player, ...e.cast];
+    for (const pad of e.pads) {
+      const on = cast.some(actor => onPad(actor, pad));
+      if (on && !pad.on) Sound.key();
+      pad.on = on;
+    }
+    for (const m of lvl.movers) if (m.pad != null) m.off = !e.pads[m.pad].on;
+    for (const key of lvl.keys) {
+      if (!key.collected && e.cast.some(actor => aabb(actor, key))) collectKey(key);
+    }
+    for (const pair of e.pairs) {
+      if (pair.lit) continue;
+      for (const note of pair.notes) {
+        cast.forEach((actor, i) => {
+          if (Math.hypot(actor.x + 12 - note.x, actor.y + 16 - note.y) < 38) {
+            note.hits[i] = e.tick;
+          }
+        });
+      }
+      const [a, b] = pair.notes;
+      // Two distinct performers, with half a second of timing tolerance.
+      pair.lit = a.hits.some((t, i) => e.tick - t < 60 &&
+        b.hits.some((u, j) => i !== j && e.tick - u < 60));
+      if (pair.lit) {
+        Sound.key();
+        for (const note of pair.notes) burst(note.x, note.y, 12, ['#ffeda0', '#fff'], { speed: 90 });
+      }
+    }
+  }
+
+  function scoreKey(rooms) {
+    return rooms === ENCORE ? ENCORE_BEST : rooms === AFTERGLOW ? GLOW_BEST : CLASSIC_BEST;
+  }
+
   function startRun(startIndex = 0, rooms = game.rooms) {
     game.rooms = rooms;
-    game.best = loadBest(rooms === AFTERGLOW ? GLOW_BEST : CLASSIC_BEST);
+    game.best = loadBest(scoreKey(rooms));
     Sound.init();
     game.practice = startIndex !== 0 || qs.has('debug');
     game.runTime = 0;
@@ -2703,6 +2969,7 @@
 
   function respawn() {
     game.state = 'play';
+    if (game.level.encore) { rewind('retry'); return; }
     game.shake = 0;
     game.particles = [];
     resetPlayer();
@@ -2729,7 +2996,7 @@
     game.newBest = !game.practice && (game.best === null || game.runTime < game.best);
     if (game.newBest) {
       game.best = game.runTime;
-      saveBest(game.rooms === AFTERGLOW ? GLOW_BEST : CLASSIC_BEST, game.runTime);
+      saveBest(scoreKey(game.rooms), game.runTime);
     }
     const pal = game.pal;
     for (let i = 0; i < 70; i++) {
@@ -2876,6 +3143,10 @@
   }
 
   function doorOpen(level) {
+    if (level.encore) {
+      return level.encore.pads.every(p => p.on) && level.encore.pairs.every(p => p.lit) &&
+        level.keys.every(k => k.collected);
+    }
     return !level.glow || (level.glow.lit && level.keys.every(key => key.collected));
   }
 
@@ -3095,6 +3366,7 @@
   function updateMovers(dt) {
     const lvl = game.level;
     for (const m of lvl.movers) {
+      if (m.echo) continue;
       const px = m.x, py = m.y;
       m.t += dt;
       const u = 0.5 - 0.5 * Math.cos((m.t / m.period + m.phase) * TAU);
@@ -3134,6 +3406,7 @@
   function updatePlayer(dt) {
     const p = game.player, lvl = game.level;
     const wasGround = p.onGround;
+    if (lvl.encore) playEchoes(lvl.encore, p);
 
     if (wasGround) p.coyote = COYOTE;
     else p.coyote = Math.max(0, p.coyote - dt);
@@ -3208,10 +3481,12 @@
     }
     // moving platforms are one-way: you land on top, never clip a side
     for (const m of lvl.movers) {
+      if (m.off) continue;
       const horiz = p.x + p.w > m.x + 1 && p.x < m.x + m.w - 1;
       if (!horiz || p.vy < 0) continue;
       const feet = p.y + p.h;
       const prevFeet = feet - p.vy * dt;
+      if (m.echo && p.ride !== m && oldFeet > m.y - m.dy + 2) continue;
       if (feet >= m.y - 1 && feet <= m.y + 16 && prevFeet <= m.y + 16) {
         const impact = p.vy;
         p.y = m.y - p.h;
@@ -3229,7 +3504,7 @@
       p.coyote = COYOTE;
       let ride = null;
       for (const m of lvl.movers) {
-        if (p.x + p.w > m.x + 1 && p.x < m.x + m.w - 1 &&
+        if (!m.off && p.x + p.w > m.x + 1 && p.x < m.x + m.w - 1 &&
             Math.abs((p.y + p.h) - m.y) < 2.5) {
           ride = m;
           break;
@@ -3279,6 +3554,16 @@
       if (aabb(hit, sp.hit)) { die(); return; }
     }
     if (p.y > H + 90) { die(); return; }
+    if (lvl.encore) {
+      const e = lvl.encore;
+      if (e.started && e.tracks.length < game.def.slots) {
+        const last = e.tape[e.tape.length - 1];
+        if (last.x !== p.x || last.y !== p.y || last.facing !== p.facing) {
+          e.tape.push({ ...pose(p), tick: e.tick });
+        }
+      }
+      cueEncore(lvl, p);
+    }
     if (doorOpen(lvl) && aabb(hit, lvl.exit.trigger)) completeRoom();
   }
 
@@ -3549,16 +3834,192 @@
     ctx.restore();
   }
 
+  const voices = ['#7effe0', '#ff9ed7', '#b5b1ff'];
+
+  function theatre(hue, index) {
+    const scene = document.createElement('canvas');
+    scene.width = W * 2; scene.height = H * 2;
+    const g = scene.getContext('2d');
+    g.scale(2, 2);
+    const sky = g.createLinearGradient(0, 0, 0, 468);
+    sky.addColorStop(0, '#100d22');
+    sky.addColorStop(.4, hsl(hue, 44, 21));
+    sky.addColorStop(1, hsl(hue + 20, 61, 42));
+    g.fillStyle = sky;
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3; i++) {
+      const x = 190 + i * 290;
+      const end = x + (1 - i) * (index % 2 ? 320 : 95);
+      const light = g.createLinearGradient(x, 0, end, 460);
+      light.addColorStop(0, '#ffefbc00');
+      light.addColorStop(.3, '#ffefbc12');
+      light.addColorStop(1, '#ffefbc2b');
+      g.fillStyle = light;
+      g.beginPath();
+      g.moveTo(x - 6, 52); g.lineTo(x + 6, 52);
+      g.lineTo(end + 146, 460); g.lineTo(end - 146, 460);
+      g.fill();
+    }
+    const random = mulberry32(741 + index);
+    for (let i = 0; i < 166; i++) {
+      const x = random() * W, y = 78 + random() * 340;
+      g.fillStyle = '#ffe5a76b';
+      g.fillRect(x, y, 1.5, 1.5);
+      if (i % 13 === 0) {
+        g.fillRect(x - 3, y, 7, 1);
+        g.fillRect(x, y - 3, 1, 7);
+      }
+    }
+    for (let i = 0; i < 2; i++) {
+      g.save();
+      if (i) { g.translate(W, 0); g.scale(-1, 1); }
+      for (let j = 0; j < 4; j++) {
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(178 - j * 37, 0);
+        g.quadraticCurveTo(100 - 23 * j, 167, 27 - 7 * j, 229);
+        g.lineTo(57 - 15 * j, 460);
+        g.lineTo(0, 460);
+        g.fillStyle = hsl(hue, 51, 23 - j * 4, .8);
+        g.fill();
+      }
+      g.restore();
+    }
+    for (let row = 0; row < 2; row++) {
+      g.fillStyle = row ? '#1d0d2eab' : '#31173760';
+      for (let x = -10; x < W + 35; x += 28) {
+        const y = 435 + row * 19 - random() * 11;
+        g.beginPath(); g.arc(x + row * 14, y, 10, 0, TAU); g.fill();
+        g.fillRect(x - 13 + row * 14, y + 9, 26, 32);
+      }
+    }
+    return scene;
+  }
+
+  function drawBalcony(m, pal) {
+    if (m.pad == null) { drawSolid(m, pal, false); return; }
+    ctx.save();
+    const ink = voices[m.pad];
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    if (m.off) ctx.setLineDash([7, 6]);
+    roundRectPath(m.x, m.y, m.w, m.h, 6);
+    ctx.fillStyle = m.off ? '#15102a4d' : '#17192f';
+    ctx.fill(); ctx.stroke();
+    if (!m.off) {
+      ctx.fillStyle = ink;
+      ctx.fillRect(m.x + 4, m.y, m.w - 8, 4);
+    }
+    ctx.textAlign = 'center';
+    ctx.font = '800 14px ' + MONO;
+    ctx.fillStyle = ink;
+    ctx.fillText(m.pad + 1, m.x + m.w / 2, m.y + 9);
+    ctx.restore();
+  }
+
+  function drawScore(e) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '800 16px ' + MONO;
+    e.pads.forEach(({ x, base, on }, i) => {
+      const color = voices[i];
+      ctx.strokeStyle = color;
+      ctx.fillStyle = on ? color : '#1c122f';
+      ctx.lineWidth = 2;
+      roundRectPath(x - 42, base - 8, 84, 8, 4);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#170f29';
+      ctx.beginPath(); ctx.arc(x, base - 54, 13, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.fillText(i + 1, x, base - 53);
+    });
+    e.pairs.forEach((pair, i) => {
+      const color = ['#ffdc70', '#8ceaff', '#ffa9d0'][i];
+      for (const note of pair.notes) {
+        const active = note.hits.some(t => e.tick - t < 60);
+        ctx.save();
+        ctx.translate(note.x, note.y);
+        ctx.strokeStyle = pair.lit ? '#90ffce' : color;
+        ctx.fillStyle = pair.lit ? '#173439' : active ? color : '#251430';
+        ctx.lineWidth = 2.5;
+        if (active || pair.lit) {
+          ctx.shadowColor = ctx.strokeStyle;
+          ctx.shadowBlur = 16;
+        }
+        ctx.beginPath(); ctx.arc(0, 0, pair.lit ? 11 : 18, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = active && !pair.lit ? '#251430' : ctx.strokeStyle;
+        if (pair.lit) {
+          ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-1, 4); ctx.lineTo(6, -4); ctx.stroke();
+        } else {
+          ctx.fillRect(1, -10, 3, 16); ctx.fillRect(3, -10, 6, 4);
+          ctx.beginPath(); ctx.ellipse(-2, 6, 6, 4, -.35, 0, TAU); ctx.fill();
+          for (let j = 0; j <= i; j++) ctx.fillRect((j - i / 2) * 7 - 2, 23, 4, 4);
+        }
+        ctx.restore();
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawEcho(actor, e) {
+    const track = e.tracks[actor.echo - 1];
+    const color = voices[actor.echo - 1];
+    ctx.save();
+    if (!e.started) {
+      // Preview the route and its held pose while the next take is waiting.
+      ctx.fillStyle = color;
+      ctx.globalAlpha = .5;
+      for (let i = 0; i < track.length; i += 6) {
+        const point = track[i];
+        ctx.fillRect(point.x + 10, point.y + 15, 4, 4);
+      }
+      const last = track[track.length - 1];
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      roundRectPath(last.x, last.y, 24, 32, 8);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    ctx.fillStyle = color;
+    for (let i = 1; i <= 6; i++) {
+      const point = track[actor.frame - i * 4];
+      if (!point || e.tick - point.tick > 26) continue;
+      ctx.globalAlpha = .5 - i * .065;
+      ctx.beginPath(); ctx.arc(point.x + 12, point.y + 18, 5 - i * .5, 0, TAU); ctx.fill();
+    }
+    ctx.translate(actor.x, actor.y);
+    ctx.globalAlpha = .67;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 12;
+    roundRectPath(0, 0, 24, 32, 9);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillRect(-3, -1, 30, 3);
+    ctx.fillStyle = '#1e1532';
+    for (const eye of [6, 14]) ctx.fillRect(eye + actor.facing * 2, 10, 3, 5);
+    ctx.restore();
+  }
+
   function drawRoomWorld() {
     const pal = game.pal, lvl = game.level;
     ctx.drawImage(game.backdrop, 0, 0, W, H);
-    if (lvl.glow) drawGlow(lvl.glow);
+    if (lvl.encore) drawScore(lvl.encore);
+    else if (lvl.glow) drawGlow(lvl.glow);
     else drawAmbient(game.floaters, pal, game.roomT);
 
     if (doorOpen(lvl)) drawDoorGlow(lvl.exit, pal);
 
     for (const s of lvl.solids) drawSolid(s, pal, false);
-    for (const m of lvl.movers) drawSolid(m, pal, true);
+    for (const m of lvl.movers) {
+      if (m.echo) drawEcho(m, lvl.encore);
+      else if (lvl.encore) drawBalcony(m, pal);
+      else drawSolid(m, pal, true);
+    }
     for (const sp of lvl.spikes) {
       if (!sp.active) continue;
       if (sp.revealNear) {
@@ -3592,9 +4053,9 @@
     ctx.save();
 
     // Use light ink against the night sky.
-    const INK = game.level.glow ? '#fff7e8' : '#0b0f0d';
+    const INK = game.rooms !== ROOMS ? '#fff7e8' : '#0b0f0d';
     ctx.shadowColor = 'rgba(255,255,255,0.65)';
-    ctx.shadowBlur = game.level.glow ? 0 : 5;
+    ctx.shadowBlur = game.rooms !== ROOMS ? 0 : 5;
     ctx.shadowOffsetY = 0;
 
     // room number
@@ -3649,6 +4110,15 @@
 
   function drawHint() {
     const pal = game.pal, def = game.def;
+    if (game.level.encore) {
+      ctx.save();
+      ctx.fillStyle = '#fff4d6';
+      ctx.font = '700 21px ' + SANS;
+      ctx.textAlign = 'center';
+      ctx.fillText(def.hint, W / 2, H - 39, 814);
+      ctx.restore();
+      return;
+    }
     // Keep opted-in clues visible even when enabled midway through a room.
     const glow = game.level.glow;
     if (glow) {
@@ -3697,7 +4167,7 @@
     textSpaced('PAUSE BUTTON OR ESC  TO RESUME', W / 2, H / 2 + 28, 2, 'center');
     ctx.globalAlpha = 0.35;
     ctx.font = `600 10px ${SANS}`;
-    textSpaced('R  RESTART ROOM     ·     M  ' + (Sound.muted ? 'UNMUTE' : 'MUTE'), W / 2, H / 2 + 54, 1.6, 'center');
+    textSpaced(game.rooms === ENCORE ? 'R  SAVE ECHO     ·     Z  UNDO     ·     T  RETRY' : 'R  RESTART ROOM     ·     M  ' + (Sound.muted ? 'UNMUTE' : 'MUTE'), W / 2, H / 2 + 54, 1.6, 'center');
 
     ctx.fillStyle = pal.doorOuter;
     ctx.globalAlpha = 0.6;
@@ -3707,7 +4177,8 @@
 
   function updateMenu() {
     for (const [button, rooms, best] of [
-      [startBtn, ROOMS, game.best], [afterBtn, AFTERGLOW, game.afterBest]
+      [startBtn, ROOMS, game.best], [afterBtn, AFTERGLOW, game.afterBest],
+      [encoreBtn, ENCORE, game.encoreBest]
     ]) {
       button.querySelector('.roomCount').textContent = rooms.length + ' rooms';
       button.querySelector('.best').textContent = best === null ? '' : 'Best ' + fmtTime(best);
@@ -3749,7 +4220,8 @@
 
     ctx.globalAlpha = reveal * 0.75;
     ctx.font = `600 12px ${SANS}`;
-    textSpaced(game.rooms === AFTERGLOW ? `AFTERGLOW · ${game.rooms.length} ROOMS` : 'ONE COLOUR EACH · ONE HUE EVERY FIVE ROOMS', W / 2, 216, 1.8, 'center');
+    const modeName = game.rooms === ENCORE ? 'ENCORE' : 'AFTERGLOW';
+    textSpaced(game.rooms !== ROOMS ? `${modeName} · ${game.rooms.length} ROOMS` : 'ONE COLOUR EACH · ONE HUE EVERY FIVE ROOMS', W / 2, 216, 1.8, 'center');
 
     const stats = [
       ['TIME', fmtTime(game.runTime)],
@@ -3863,6 +4335,10 @@
     }
   }
 
+  const encoreBtn = document.getElementById('encoreBtn');
+  encoreBtn.addEventListener('click', () => {
+    if (game.state === 'title') startRun(0, ENCORE);
+  });
   const afterBtn = document.getElementById('afterBtn');
   afterBtn.addEventListener('click', () => {
     if (game.state === 'title') startRun(0, AFTERGLOW);
@@ -3917,6 +4393,7 @@
     game.rooms = ROOMS;
     game.best = loadBest();
     game.afterBest = loadBest(GLOW_BEST);
+    game.encoreBest = loadBest(ENCORE_BEST);
     game.transition = null;
     game.reveal = 1;
     input.left = input.right = input.jump = false;
@@ -3929,7 +4406,9 @@
     if (!e.repeat) beginAudio();
     if (game.state === 'title' && (code === 'ArrowLeft' || code === 'ArrowRight')) {
       e.preventDefault();
-      (code === 'ArrowLeft' ? startBtn : afterBtn).focus();
+      const cards = [startBtn, afterBtn, encoreBtn];
+      const index = Math.max(0, cards.indexOf(document.activeElement));
+      cards[clamp(index + (code === 'ArrowLeft' ? -1 : 1), 0, cards.length - 1)].focus();
       return;
     }
     if (activate && e.target instanceof HTMLButtonElement) return;
@@ -3940,6 +4419,11 @@
       return;
     }
 
+    if (game.rooms === ENCORE && game.state === 'play') {
+      if (code === 'KeyR') { rewind('save'); return; }
+      if (code === 'KeyZ') { rewind('undo'); return; }
+      if (code === 'KeyT') { rewind('retry'); return; }
+    }
     switch (code) {
       case 'ArrowLeft': case 'KeyA':
         input.left = true; break;
@@ -3955,7 +4439,7 @@
       case 'Escape': case 'KeyP':
         togglePause(); break;
       case 'KeyR':
-        restartRoom(); break;
+        if (game.rooms !== ENCORE || game.state === 'win') restartRoom(); break;
       case 'KeyM':
         toggleMute(); break;
     }
@@ -4080,8 +4564,9 @@
 
   const qs = new URLSearchParams(location.search);
   const startParam = qs.get('room');
-  const chapter = qs.get('chapter') === 'afterglow' ? AFTERGLOW : ROOMS;
-  if (startParam !== null || chapter === AFTERGLOW) {
+  const chapter = qs.get('chapter') === 'encore' ? ENCORE :
+    qs.get('chapter') === 'afterglow' ? AFTERGLOW : ROOMS;
+  if (startParam !== null || chapter !== ROOMS) {
     const n = clamp(parseInt(startParam, 10) || 0, 0, chapter.length - 1);
     startRun(n, chapter);
   }

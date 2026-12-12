@@ -1,8 +1,8 @@
 # Rainbow Rooms
 
-A single-screen platformer with two ways to play. **Classic** starts 45 rooms in nine colour chapters. **Afterglow** starts 15 night rooms where your last jump becomes a bridge.
+A single-screen platformer with three ways to play. **Classic** starts 45 rooms in nine colour chapters. **Afterglow** starts 15 night rooms where your last jump becomes a bridge. **Encore** adds eight rooms where you play alongside recordings of yourself.
 
-Open `index.html` to play either mode. Everything runs in the browser without a build step or downloaded assets. The [original online game](https://roboash.github.io/rainbow-rooms/) is maintained separately.
+Open `index.html` to play any mode. Everything runs in the browser without a build step or downloaded assets. The [original online game](https://roboash.github.io/rainbow-rooms/) is maintained separately.
 
 ## Run it
 
@@ -17,11 +17,11 @@ Best played in a desktop browser. On a phone or tablet, landscape orientation gi
 
 ## Switching modes and hints
 
-Tap the **Classic** or **Afterglow** card to start. On a keyboard, use `←` or `→` to choose, then `Enter` or `Space` to play. Each card shows the room count and your best time once you finish that mode.
+Tap a **Classic**, **Afterglow** or **Encore** card to start. On a keyboard, use `←` or `→` to choose, then `Enter` or `Space` to play. Each card shows the room count and your best time once you finish that mode.
 
 Choose **Quit** during a run or **Back to Main Menu** after a win to switch modes. Switching starts a new run.
 
-**Game hints** starts off. Turn it on from the title or pause screen to see clues in the first three Classic rooms and all 15 Afterglow rooms. The browser remembers your choice for both modes.
+**Game hints** starts off. Turn it on from the title or pause screen to see clues in the first three Classic rooms and all Afterglow and Encore rooms. The browser remembers your choice across modes.
 
 ## Controls
 
@@ -30,7 +30,7 @@ Choose **Quit** during a run or **Back to Main Menu** after a win to switch mode
 | Move | `←` `→` or `A` `D` |
 | Jump | `Space`, `W`, or `↑` |
 | Short hop | tap jump briefly — hold longer for a higher jump |
-| Restart room | `R` |
+| Restart room | `R` in Classic and Afterglow, `T` in Encore |
 | Pause / resume | `Esc`, `P`, or the pause button |
 | Quit to menu | The **Quit** button beside the room number |
 | Mute | `M` |
@@ -63,6 +63,26 @@ Choose **Afterglow** on the title screen or [start the chapter directly](./index
 The dotted line marks the active star. Move the peak of your jump to the other side of the line to change which way it rolls. A miss drops the star again. When a plate turns green, the next star waits for a new jump on its floor. Collect any keys and light every plate to unlock the door. Dying resets that room.
 
 Classic and Afterglow keep separate best times. The 15-room chapter starts a fresh record and leaves the old five-room time in browser storage.
+
+## Encore
+
+[Play Encore](./index.html?chapter=encore) or practise a single room with `?chapter=encore&room=4` (zero-based). Full runs have their own best time. Recording another take keeps the clock running.
+
+- **Save echo** (`R`) rewinds the room. Your echo replays the take from your first move or jump, then holds its final pose, even in midair. Each room has one to three recording slots.
+- **Retry** (`T`) starts the take over with your echoes intact. Dying does the same. **Undo** (`Z`) removes the last echo and rewinds.
+- Jump onto an echo from above. It can carry you. Echoes also collect keys, hold numbered pads and play notes. A pad lights the matching balcony while occupied.
+- Two different performers must touch matching notes within half a second of one another. Dots under the notes identify each pair. The door needs every pair, every key and all pads held at once.
+
+| Room | Challenge |
+| --- | --- |
+| Split Bill | Two side stages control the route to the key. |
+| Air Steps | Turn short jumps into a staircase over the pit. |
+| Crossfade | Open a return path above the starting point. |
+| Mirror Duet | Play two pairs of notes with one recording. |
+| Two Voices | Synchronise two routes at different heights. |
+| Refrain | Collect both keys during a three-part duet. |
+| High Wire | Combine a duet, two pads and a suspended step. |
+| Curtain Call | Hold both wings, meet on the bridge and ride a jump. |
 
 ## Classic colour chapters
 
@@ -329,5 +349,6 @@ playwright-cli open http://127.0.0.1:8000/
 playwright-cli run-code --filename tests/menu.js
 playwright-cli run-code --filename tests/game.js
 playwright-cli run-code --filename tests/afterglow.js
+playwright-cli run-code --filename tests/encore.js
 playwright-cli close
 ```
