@@ -85,13 +85,83 @@
     50%{opacity:1; border-color:var(--start-fg,#f5f2ff)}
   }
   @media (prefers-reduced-motion: reduce){.uiBtn.pulse{animation:none;opacity:.92}}
+  /* The menu uses the whole window. Only the playable rooms need 16:9. */
+  #stage.menu{width:100%;height:var(--screen);container-type:size}
+  #stage.menu #game{position:absolute;inset:0}
   #modes{
-    position:absolute;top:69%;width:100%;translate:0 -50%;
-    display:flex;align-items:center;justify-content:center;gap:10px;
+    --card:min(40cqw,51cqh,450px);
+    position:absolute;inset:0;align-content:center;justify-items:center;
+    color:#251932;font-family:"Avenir Next",Trebuchet MS,sans-serif;
+    text-align:center;
   }
-  #modes .uiBtn{position:static;translate:none}
-  #afterBtn{background:#211635;color:#ffeb97;letter-spacing:1.7px}
-  #afterBtn::before{content:"✦";margin-right:8px}
+  #modes:not([hidden]){display:grid}
+  #modes h1{
+    margin:0;font:900 calc(var(--card) * .20)/1.05 ui-rounded,"Avenir Next",sans-serif;
+    color:#fff;letter-spacing:-.025em;word-spacing:.07em;text-transform:uppercase;
+    -webkit-text-stroke:.059em #291837;paint-order:stroke fill;
+    text-shadow:0 .064em #291837,0 .1em .14em #240d523d;
+  }
+  #modePrompt{
+    display:flex;align-items:center;gap:1em;margin:calc(var(--card) * .066) 0;
+    font-size:clamp(12px,calc(var(--card) * .039),18px);
+    font-weight:800;text-transform:uppercase;letter-spacing:.16em;
+  }
+  #modePrompt::before,#modePrompt::after{content:"";width:2em;height:2px;background:currentColor}
+  .modeChoices{display:flex;gap:calc(var(--card) * .072)}
+  .mode{
+    width:var(--card);position:relative;padding:0;overflow:hidden;
+    font:inherit;font-size:calc(var(--card) * .05);text-align:left;color:inherit;
+    border:max(2px,.17em) solid #291837;border-radius:1.15em;background:#fffcf1;
+    box-shadow:0 .32em #291837,0 .6em 1em #2c184135;
+    cursor:pointer;touch-action:manipulation;
+  }
+  .mode svg{display:block;width:100%;height:auto}
+  .modeInfo{
+    display:grid;grid-template-columns:1fr auto;align-items:center;
+    padding:.79em 1em .9em;column-gap:.35em;row-gap:.14em;
+  }
+  .modeInfo strong{font-size:1.65em;font-weight:700;line-height:1.15;letter-spacing:-.04em}
+  .modeInfo small{font-size:max(11px,.84em);font-weight:600;line-height:1.35}
+  .modeInfo::after{
+    content:"";grid-area:1 / 2 / 3 / 3;
+    width:2.35em;aspect-ratio:1;border-radius:50%;background:#291837;
+  }
+  .modeInfo::before{
+    content:"";grid-area:1 / 2 / 3 / 3;z-index:1;justify-self:center;
+    border-left:.74em solid #fff9de;border-block:.48em solid transparent;
+    margin-left:.18em;
+  }
+  .modeStats{
+    position:absolute;top:.74em;left:.8em;right:.8em;
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:max(10px,.74em);font-weight:700;letter-spacing:.04em;
+  }
+  .modeStats span{background:#291837;color:white;padding:.26em .58em;border-radius:.5em}
+  .modeStats span:empty{display:none}
+  #afterBtn{background:#251b43;color:#fff7db}
+  #afterBtn .modeStats span,#afterBtn .modeInfo::after{background:#ffeba8;color:#251b43}
+  #afterBtn .modeInfo::before{border-left-color:#251b43}
+  .mode:focus-visible{outline:.2em solid white;outline-offset:.24em}
+  @media (hover:hover){.mode:hover{transform:translateY(-.18em)}}
+  .mode:active{transform:translateY(.2em);box-shadow:0 .12em #291837}
+  .menuKeys{
+    margin:calc(var(--card) * .108) 0 0;font-size:clamp(11px,calc(var(--card) * .035),16px);
+    font-weight:700;line-height:1.4;word-spacing:.08em;
+  }
+  body.touch .desktopKeys,body:not(.touch) .touchKeys{display:none}
+  @container (aspect-ratio < 1/1){
+    #modes{--card:min(85cqw,40cqh,440px)}
+    #modes h1{font-size:calc(var(--card) * .12)}
+    .modeChoices{flex-direction:column}
+    .menuKeys{margin-top:calc(var(--card) * .085);max-width:92%}
+  }
+  @container (height < 480px) and (aspect-ratio >= 1/1){
+    #modes{--card:min(43cqw,57cqh);padding-top:24px}
+    #modes h1{font-size:min(8cqw,9cqh)}
+    #modePrompt{margin:2.5cqh 0}
+    .menuKeys{margin-top:4.5cqh}
+    .modeStats{top:.45em;left:.55em;right:.55em}
+  }
   #hintsBtn{
     position:absolute;top:clamp(5px,1.5cqw,20px);right:clamp(8px,2cqw,24px);
     padding:8px 12px;border:1px solid #ffffff80;border-radius:24px;
@@ -116,7 +186,6 @@
   @container (max-width:760px){
     #victory{top:67%;flex-direction:row;justify-content:center;gap:8px}
     #victory .uiBtn{font-size:11px;letter-spacing:1.2px;padding:0 12px;min-height:44px}
-    #modes .uiBtn{padding:9px 16px;font-size:11px}
     #verLabel{font-size:8px;bottom:3px}
   }
   #quitBtn{
@@ -206,9 +275,71 @@
 <body>
 <div id="stage">
   <canvas id="game" width="960" height="540" aria-label="Rainbow Rooms platformer"></canvas>
-  <div id="modes">
-    <button id="startBtn" class="uiBtn pulse" type="button">Classic</button>
-    <button id="afterBtn" class="uiBtn" type="button">Afterglow</button>
+  <div id="modes" hidden>
+    <h1>Rainbow Rooms</h1>
+    <div id="modePrompt">Choose a mode</div>
+    <div class="modeChoices" role="group" aria-labelledby="modePrompt">
+      <button id="startBtn" class="mode" type="button" aria-labelledby="classicName" aria-describedby="classicStats classicDesc">
+        <svg aria-hidden="true" viewBox="0 -24 400 202" fill="none">
+          <defs>
+            <g id="buddy" stroke="#2a1934" stroke-width="3.5">
+              <rect x="-18" y="-46" width="36" height="46" rx="14"/>
+              <path d="M-4-29v4m13-4v4" stroke-width="4.5" stroke-linecap="round"/>
+            </g>
+            <g id="door">
+              <path d="M-20 0v-38a20 20 0 0 1 40 0V0" fill="#301830" stroke="currentColor" stroke-width="6"/>
+              <circle cy="-13" r="3.5" fill="currentColor"/>
+            </g>
+          </defs>
+          <path fill="#c9f4dc" d="M0-24h400v202H0z"/>
+          <g stroke-width="4" stroke-linecap="round" opacity=".66">
+            <path stroke="#eb96ad" d="M63 72q-11-9 1-14t12 10-17 11M293 49l7-10 6 10 10-4"/>
+            <path stroke="#60c3bf" d="M33 109q6-17 12-5t13-5M225 34q8-13 15-2t14-3"/>
+            <path stroke="#ae98e7" d="M211 88q-11 10-16 0t11-9 14 11M101 55l6-7m3 12 8-5"/>
+            <path stroke="#efb14d" d="M370 28q13-7 12 5t-16 4M252 69l-3-11m12 15 8-6"/>
+          </g>
+          <path d="M0 135h93v22h128v-36h74V91h105v87H0z" fill="#51263a"/>
+          <path d="M0 135h93m128-14h74m0-30h105" stroke="#ee8993" stroke-width="6"/>
+          <path d="M94 157l16-29 16 29 16-29 16 29 16-29 16 29 15-29 16 29z" fill="#ec596e" stroke="#73243b" stroke-width="2.5" stroke-linejoin="round"/>
+          <use href="#door" x="344" y="89" color="#e96579"/>
+          <path d="M68 129q28-59 61-59" stroke="#795171" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+          <use href="#buddy" fill="#ffadbc" transform="translate(155 82) rotate(12)"/>
+        </svg>
+        <span class="modeStats" id="classicStats"><span class="roomCount"></span><span class="best"></span></span>
+        <span class="modeInfo"><strong id="classicName">Classic</strong><small id="classicDesc">Leap over spikes.</small></span>
+      </button>
+      <button id="afterBtn" class="mode" type="button" aria-labelledby="afterglowName" aria-describedby="afterglowStats afterglowDesc">
+        <svg aria-hidden="true" viewBox="0 -24 400 202" fill="none">
+          <defs>
+            <linearGradient id="twilight" x2="0" y2="1">
+              <stop stop-color="#0b1030"/><stop offset="1" stop-color="#9564db"/>
+            </linearGradient>
+            <linearGradient id="trail" x2="0" y2="1">
+              <stop stop-color="#fff098"/><stop offset=".5" stop-color="#5efbef"/><stop offset="1" stop-color="#ffaadb"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#twilight)" d="M0-24h400v202H0z"/>
+          <path fill="#ffecb0" d="M334 43a24 24 0 1 0 30 30 24 24 0 0 1-30-30"/>
+          <path stroke="#fffaee" stroke-width="2.5" stroke-linecap="round" d="M40 63v0m53-16v0m38 13v0m120-38v0m-3 57v0m40-28v0m90 4v0m-111 46v0M16 84v0m110-63v0m181 67v0m-148-57v0"/>
+          <path stroke="#fff4cf" stroke-width="2" d="M68 78v12m-6-6h12m192-38v10m-5-5h10M98 106v10m-5-5h10"/>
+          <path fill="#44346f" d="M0 120l67-20 68 32 70-19 41 11 66-28 51 18 37-14v78H0z"/>
+          <path fill="#2c2557" d="M0 95l89 44 94-18 76 30 85-25 56 10v42H0z"/>
+          <path d="M73 160Q185-28 297 160" stroke="url(#trail)" stroke-width="7" style="filter:drop-shadow(0 0 6px #82f9ff)"/>
+          <path d="M73 160Q185-28 297 160" stroke="white" stroke-width="2"/>
+          <use href="#buddy" transform="translate(185 66)" fill="#fff8e3"/>
+          <use href="#door" x="348" y="158" color="#ffe394"/>
+          <path fill="#ff7891" d="M138 161l15-27 15 27 16-27 16 27 15-27 15 27z"/>
+          <path fill="#251b43" d="M0 160h400v18H0z"/>
+          <path d="M0 160h400" stroke="#bda3eb" stroke-width="3"/>
+          <circle cx="240" cy="77" r="11" fill="#ffb234"/>
+          <path fill="#fff9ce" d="M240 68l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/>
+        </svg>
+        <span class="modeStats" id="afterglowStats"><span class="roomCount"></span><span class="best"></span></span>
+        <span class="modeInfo"><strong id="afterglowName">Afterglow</strong><small id="afterglowDesc">Walk on your last jump.</small></span>
+      </button>
+    </div>
+    <p class="menuKeys desktopKeys">← → Choose &nbsp; · &nbsp; Enter / Space Play &nbsp; · &nbsp; A D Move &nbsp; · &nbsp; W Jump &nbsp; · &nbsp; R Restart &nbsp; · &nbsp; M Mute</p>
+    <p class="menuKeys touchKeys">Tap either card to play</p>
   </div>
   <div id="victory">
     <button id="winBtn" class="uiBtn pulse" type="button">Try Again</button>
@@ -1944,8 +2075,6 @@
 
   // Title + victory background: one tall strip of rainbow, red at the left
   // edge through orange, yellow, green and blue to pink at the right edge.
-  // The band sits centred with dark space above and below so the menu text
-  // and buttons stay readable.
   function makeRainbowBackdrop(seed) {
     const c = document.createElement('canvas');
     c.width = W * 2; c.height = H * 2;
@@ -2241,6 +2370,8 @@
   /* ------------------------------------------------------------------ */
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
+  const stage = document.getElementById('stage');
+  const modes = document.getElementById('modes');
   const startBtn = document.getElementById('startBtn');
   const winBtn = document.getElementById('winBtn');
   const menuBtn = document.getElementById('menuBtn');
@@ -2292,7 +2423,6 @@
     dyingT: 0,
     transition: null,
     reveal: 0,
-    titleT: 0,
     winT: 0,
     newBest: false,
     practice: false,
@@ -3465,56 +3595,13 @@
     ctx.restore();
   }
 
-  function drawTitle() {
-    const pal = TITLE.pal, t = game.titleT;
-    ctx.drawImage(TITLE.backdrop, 0, 0, W, H);
-
-    ctx.save();
-    ctx.textAlign = 'center';
-
-    // The title keeps the white treatment with a soft dark shadow.
-    ctx.shadowColor = 'rgba(30,0,45,0.55)';
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 3;
-    ctx.fillStyle = '#fdfbff';
-    ctx.globalAlpha = 1;
-    ctx.font = `800 92px ${SANS}`;
-    textSpaced('RAINBOW ROOMS', W / 2, 194, 4, 'center');
-
-    // Everything else on the rainbow is black, with a light halo so it stays
-    // crisp over the darker parts of the sweep.
-    ctx.shadowColor = 'rgba(255,255,255,0.55)';
-    ctx.shadowBlur = 7;
-    ctx.shadowOffsetY = 0;
-    ctx.fillStyle = '#000000';
-
-    ctx.globalAlpha = 0.85;
-    ctx.fillRect(W / 2 - 28, 247, 56, 2);
-
-    // Room counts sit between the title and the mode buttons.
-    ctx.globalAlpha = 1;
-    ctx.font = `700 13px ${SANS}`;
-    textSpaced(ROOMS.length + ' CLASSIC ROOMS  ·  ' + AFTERGLOW.length + ' AFTERGLOW ROOMS', W / 2, 280, 3.2, 'center');
-
-    const scores = [];
-    if (game.best !== null) scores.push('CLASSIC  ' + fmtTime(game.best));
-    if (game.afterBest !== null) scores.push('AFTERGLOW  ' + fmtTime(game.afterBest));
-    if (scores.length) {
-      ctx.font = `700 12px ${MONO}`;
-      textSpaced(scores.join('   ·   '), W / 2, 308, 1.6, 'center');
+  function updateMenu() {
+    for (const [button, rooms, best] of [
+      [startBtn, ROOMS, game.best], [afterBtn, AFTERGLOW, game.afterBest]
+    ]) {
+      button.querySelector('.roomCount').textContent = rooms.length + ' rooms';
+      button.querySelector('.best').textContent = best === null ? '' : 'Best ' + fmtTime(best);
     }
-
-    ctx.globalAlpha = 1;
-    ctx.font = `700 10px ${SANS}`;
-    textSpaced(
-      TOUCH
-        ? 'TAP ◀ ▶ TO MOVE  ·  TAP ↑ TO JUMP'
-        : 'SPACE / ENTER  CLASSIC      ← → / A D  MOVE      SPACE / W  JUMP      R  RESTART ROOM      M  MUTE',
-      W / 2, 440, 1.4, 'center');
-
-    ctx.shadowBlur = 0;
-    ctx.shadowColor = 'transparent';
-    ctx.restore();
   }
 
   function drawWin() {
@@ -3591,9 +3678,6 @@
     updateParticles(dt);
 
     switch (game.state) {
-      case 'title':
-        game.titleT += dt;
-        break;
       case 'play':
         game.runTime += dt;
         game.roomT += dt;
@@ -3619,7 +3703,7 @@
   /*  draw                                                              */
   /* ------------------------------------------------------------------ */
   function draw() {
-    if (game.state === 'title') { drawTitle(); return; }
+    if (game.state === 'title') { ctx.drawImage(TITLE.backdrop, 0, 0, W, H); return; }
     if (game.state === 'win') { drawWin(); return; }
 
     ctx.save();
@@ -3723,7 +3807,6 @@
     game.rooms = ROOMS;
     game.best = loadBest();
     game.afterBest = loadBest(GLOW_BEST);
-    game.titleT = 0;
     game.transition = null;
     game.reveal = 1;
     input.left = input.right = input.jump = false;
@@ -3734,6 +3817,11 @@
     const code = e.code;
     const activate = code === 'Space' || code === 'Enter';
     if (!e.repeat) beginAudio();
+    if (game.state === 'title' && (code === 'ArrowLeft' || code === 'ArrowRight')) {
+      e.preventDefault();
+      (code === 'ArrowLeft' ? startBtn : afterBtn).focus();
+      return;
+    }
     if (activate && e.target instanceof HTMLButtonElement) return;
     if (code === 'Space' || code.startsWith('Arrow')) e.preventDefault();
     if (e.repeat) return;
@@ -3834,11 +3922,8 @@
   /* ------------------------------------------------------------------ */
   TITLE = {
     pal: makePalette(248, 'deep'),
-    backdrop: null,
-    floaters: null
+    backdrop: makeRainbowBackdrop(424242)
   };
-  TITLE.backdrop = makeRainbowBackdrop(424242);
-  TITLE.floaters = makeFloaters(4242);
 
   let lastTime = 0;
   let acc = 0;
@@ -3869,8 +3954,9 @@
       const canPause = uiState === 'play' || uiState === 'paused';
       document.body.classList.toggle('playing', uiState === 'play');
       document.body.classList.toggle('inRun', !atTitle && !atWin);
-      startBtn.classList.toggle('shown', atTitle);
-      afterBtn.classList.toggle('shown', atTitle);
+      stage.classList.toggle('menu', atTitle);
+      modes.hidden = !atTitle;
+      if (atTitle) updateMenu();
       winBtn.classList.toggle('shown', atWin);
       menuBtn.classList.toggle('shown', atWin);
       pauseBtn.classList.toggle('shown', canPause);

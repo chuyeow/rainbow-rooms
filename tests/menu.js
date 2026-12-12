@@ -1,0 +1,51 @@
+// Menu only. Start each mode and quit at spawn without replaying rooms.
+async page => {
+  const ctx = await page.context().browser().newContext({ hasTouch: true });
+  const tab = await ctx.newPage();
+  try {
+    await tab.addInitScript(() => {
+      localStorage.setItem('mono-rooms.best.v3', '125');
+      localStorage.setItem('afterglow.best.v1', '32');
+    });
+    await tab.goto(new URL('/?debug=1', page.url()).href);
+    const menu = tab.getByRole('group', { name: 'Choose a mode' });
+    const classic = menu.getByRole('button', { name: /Classic/i });
+    const glow = menu.getByRole('button', { name: /Afterglow/i });
+    await tab.locator('#startBtn').waitFor();
+    if (!await menu.isVisible()) throw Error('Missing mode chooser');
+    for (const [card, count, time] of [[classic, 45, '02:05.0'], [glow, 5, '00:32.0']]) {
+      const text = (await card.innerText()).toLowerCase();
+      if (!text.includes(count + ' rooms') || !text.includes(time)) {
+        throw Error('Missing room count or best time on ' + text);
+      }
+    }
+    for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1440, 900]]) {
+      await tab.setViewportSize({ width, height });
+      const a = await classic.boundingBox(), b = await glow.boundingBox();
+      if (a.x + a.width > b.x && a.y + a.height > b.y) throw Error('Overlapping modes at ' + width);
+      for (const box of [a, b]) {
+        if (box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height) {
+          throw Error('Clipped mode at ' + width);
+        }
+      }
+    }
+    async function quitFrom(name) {
+      await tab.locator('#quitBtn').waitFor();
+      if (await tab.evaluate(() => window.__MONO.game.def.name) !== name) throw Error('Expected ' + name);
+      await tab.locator('#quitBtn').click();
+      await menu.waitFor();
+    }
+    await classic.focus();
+    await tab.keyboard.press('ArrowRight');
+    await tab.keyboard.press('Enter');
+    await quitFrom('Turn Back');
+    await tab.setViewportSize({ width: 390, height: 844 });
+    await classic.tap();
+    await quitFrom('Dawn');
+    await glow.tap();
+    await quitFrom('Turn Back');
+    return 'Mode labels, scores, layout, keyboard, touch and return to menu passed';
+  } finally {
+    await ctx.close();
+  }
+}

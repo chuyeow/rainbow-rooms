@@ -17,7 +17,9 @@ Best played in a desktop browser. On a phone or tablet, landscape orientation gi
 
 ## Switching modes and hints
 
-Choose **Quit** during a run or **Back to Main Menu** after a win. Then select **Classic** or **Afterglow**. Switching modes starts a new run.
+Tap the **Classic** or **Afterglow** card to start. On a keyboard, use `←` or `→` to choose, then `Enter` or `Space` to play. Each card shows the room count and your best time once you finish that mode.
+
+Choose **Quit** during a run or **Back to Main Menu** after a win to switch modes. Switching starts a new run.
 
 **Game hints** starts off. Turn it on from the title or pause screen to see clues in the first three Classic rooms and all five Afterglow rooms. The browser remembers your choice for both modes.
 
@@ -312,6 +314,7 @@ With the local server running on port 8000 and Playwright CLI installed, run the
 
 ```bash
 playwright-cli open http://127.0.0.1:8000/
+playwright-cli run-code --filename tests/menu.js
 playwright-cli run-code --filename tests/game.js
 playwright-cli run-code --filename tests/afterglow.js
 playwright-cli close
