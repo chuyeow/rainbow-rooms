@@ -17,9 +17,9 @@ async page => {
   const open = () => game.goto(new URL('/?debug=1', page.url()).href);
   try {
     await open();
-    await button('startBtn').tap();
+    await game.getByRole('button', { name: 'Classic' }).tap();
     await button('pauseBtn').waitFor();
-    check(await music(), 'Tap Play should start the music');
+    check(await music(), 'Tap Classic should start the music');
     for (const [width, height] of [[390, 844], [844, 390]]) {
       await game.setViewportSize({ width, height });
       const canvas = await button('game').boundingBox();
@@ -43,7 +43,7 @@ async page => {
     await press('p');
     await button('quitBtn').tap();
     await button('startBtn').tap();
-    check(await music(), 'Quit while paused then Play should resume music');
+    check(await music(), 'Quit while paused then Classic should resume music');
 
     await game.setViewportSize({ width: 390, height: 844 });
     await game.evaluate(() => window.__MONO.finishRun());
@@ -67,8 +67,49 @@ async page => {
       await press(key);
       check(await state() === 'play', key + ' should replay after victory');
     }
+    // Read the actual clue drawn along the bottom of the canvas for one frame.
+    const clue = () => game.evaluate(() => new Promise(resolve => {
+      const ctx = document.querySelector('#game').getContext('2d');
+      const draw = ctx.fillText;
+      let line = '';
+      ctx.fillText = function (text, x, y) {
+        if (y > 490) line += text;
+        return draw.apply(this, arguments);
+      };
+      requestAnimationFrame(() => {
+        ctx.fillText = draw;
+        resolve(line);
+      });
+    }));
+    const hints = game.getByRole('switch', { name: 'Game hints' });
+    await open();
+    await button('startBtn').waitFor();
+    if (!await hints.isVisible()) throw Error('Missing Game hints switch on the menu');
+    check(!await hints.isChecked(), 'Hints should default to off');
+    await button('afterBtn').tap();
+    await button('pauseBtn').waitFor();
+    check(!await clue(), 'Afterglow should hide clues by default');
+    await button('pauseBtn').tap();
+    await hints.tap();
+    check(await state() === 'paused', 'Changing hints should preserve pause');
+    await press('Escape');
+    check((await clue()).includes('JUMP RIGHT'), 'Resuming should reveal the current clue');
+    await button('quitBtn').tap();
+    await game.getByRole('button', { name: 'Classic' }).tap();
+    await button('pauseBtn').waitFor();
+    check((await clue()).includes('TO MOVE'), 'Classic should respect the same setting');
+    await open();
+    await hints.waitFor();
+    check(await hints.isChecked(), 'Hint preference should survive reload');
+    await hints.focus();
+    await press('Space');
+    check(await state() === 'title' && !await hints.isChecked(), 'Space should toggle hints without starting');
+    await open();
+    await button('startBtn').tap();
+    await button('pauseBtn').waitFor();
+    check(!await clue(), 'Classic should hide clues after switching off and reloading');
     if (failures.length) throw new Error(failures.join('\n'));
-    return 'Touch layout, music, records, victory and keyboard checks passed';
+    return 'Touch layout, music, records, victory, keyboard and hint checks passed';
   } finally {
     await context.close();
   }

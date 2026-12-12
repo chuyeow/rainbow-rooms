@@ -92,6 +92,20 @@
   #modes .uiBtn{position:static;translate:none}
   #afterBtn{background:#211635;color:#ffeb97;letter-spacing:1.7px}
   #afterBtn::before{content:"✦";margin-right:8px}
+  #hintsBtn{
+    position:absolute;top:clamp(5px,1.5cqw,20px);right:clamp(8px,2cqw,24px);
+    padding:8px 12px;border:1px solid #ffffff80;border-radius:24px;
+    background:#211635e6;color:white;cursor:pointer;
+    font-family:inherit;font-size:13px;font-weight:600;
+  }
+  #hintsBtn:not([hidden]){display:flex;align-items:center;gap:9px}
+  body.inRun #hintsBtn{top:80%;right:50%;translate:50% -50%}
+  #hintsBtn span{width:32px;padding:3px;border-radius:10px;background:#777187}
+  #hintsBtn span::before{
+    content:"";display:block;width:14px;height:14px;background:white;border-radius:50%;
+  }
+  #hintsBtn[aria-checked="true"] span{background:#8df5cb}
+  #hintsBtn[aria-checked="true"] span::before{translate:12px;background:#211635}
   #victory{
     position:absolute;
     top:63%;width:100%;
@@ -193,7 +207,7 @@
 <div id="stage">
   <canvas id="game" width="960" height="540" aria-label="Rainbow Rooms platformer"></canvas>
   <div id="modes">
-    <button id="startBtn" class="uiBtn pulse" type="button">Play</button>
+    <button id="startBtn" class="uiBtn pulse" type="button">Classic</button>
     <button id="afterBtn" class="uiBtn" type="button">Afterglow</button>
   </div>
   <div id="victory">
@@ -204,6 +218,7 @@
     <span class="bars"><i></i><i></i></span>
   </button>
   <button id="quitBtn" type="button">Quit</button>
+  <button id="hintsBtn" type="button" role="switch" aria-checked="false" hidden>Game hints<span aria-hidden="true"></span></button>
   <div id="verLabel">ver.2.276</div>
 </div>
 <div id="touch" aria-hidden="true">
@@ -2231,6 +2246,16 @@
   const menuBtn = document.getElementById('menuBtn');
   const pauseBtn = document.getElementById('pauseBtn');
   const quitBtn = document.getElementById('quitBtn');
+  const hintsBtn = document.getElementById('hintsBtn');
+  const hintsKey = 'mono-rooms.hints';
+  let showHints = false;
+  try { showHints = localStorage.getItem(hintsKey) === '1'; } catch (e) {}
+  hintsBtn.setAttribute('aria-checked', String(showHints));
+  hintsBtn.addEventListener('click', () => {
+    showHints = !showHints;
+    hintsBtn.setAttribute('aria-checked', String(showHints));
+    try { localStorage.setItem(hintsKey, showHints ? '1' : '0'); } catch (e) {}
+  });
 
   function fitCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2262,7 +2287,6 @@
     particles: [],
     shake: 0,
     roomT: 0,
-    enterT: 0,
     runTime: 0,
     deaths: 0,
     dyingT: 0,
@@ -2278,11 +2302,7 @@
   };
 
   let TITLE = null;
-  let lastPlaying = false;
-  let uiAtTitle = null;
-  let uiAtWin = null;
-  let uiCanPause = null;
-  let uiCanQuit = null;
+  let uiState = null;
 
   // Title and victory both sit on the bright rainbow, so their buttons use a
   // solid dark pill with white type for dependable contrast.
@@ -2384,7 +2404,6 @@
       ? nightSky(def.hue, i) : makeBackdrop(pal, def.hue * 131 + i * 977, def);
     game.floaters = makeFloaters(def.hue * 17 + i * 53);
     game.roomT = 0;
-    game.enterT = 0;
     game.particles = [];
     resetPlayer();
 
@@ -2442,7 +2461,6 @@
     input.queue = false;
     input.left = input.right = input.jump = false;
     loadRoom(idx);
-    game.enterT = 0;
     Sound.ui();
   }
 
@@ -2465,7 +2483,6 @@
     game.state = 'play';
     game.shake = 0;
     game.particles = [];
-    game.enterT = 0;
     resetPlayer();
   }
 
@@ -2550,7 +2567,6 @@
     if (!tr.last && tr.t >= 0.86) {
       game.state = 'play';
       game.transition = null;
-      game.enterT = 0;
     }
   }
 
@@ -3395,7 +3411,7 @@
 
   function drawHint() {
     const pal = game.pal, def = game.def;
-    // Afterglow keeps the puzzle clue visible. Classic fades its first three hints.
+    // Keep opted-in clues visible even when enabled midway through a room.
     const glow = game.level.glow;
     if (glow) {
       const active = glow.lit && glow.path.length && (def.drop || glow.path.some(point => point.y < 385));
@@ -3408,13 +3424,9 @@
       return;
     }
     if (game.roomIndex > 2) return;
-    const t = game.enterT;
-    const a = clamp(Math.min(t / 0.45, (6.2 - t) / 0.8), 0, 1) * 0.55;
-    if (a <= 0) return;
     ctx.save();
-    ctx.globalAlpha = a;
     ctx.fillStyle = pal.text;
-    ctx.font = `600 10px ${SANS}`;
+    ctx.font = (TOUCH ? '700 21px ' : '600 14px ') + SANS;
     const hint = (game.roomIndex === 0 && TOUCH)
       ? 'TAP ◀ ▶ TO MOVE  ·  TAP ↑ TO JUMP'
       : def.hint;
@@ -3479,7 +3491,7 @@
     ctx.globalAlpha = 0.85;
     ctx.fillRect(W / 2 - 28, 247, 56, 2);
 
-    // How many rooms there are, in black, between the title and the PLAY button.
+    // Room counts sit between the title and the mode buttons.
     ctx.globalAlpha = 1;
     ctx.font = `700 13px ${SANS}`;
     textSpaced(ROOMS.length + ' CLASSIC ROOMS  ·  ' + AFTERGLOW.length + ' AFTERGLOW ROOMS', W / 2, 280, 3.2, 'center');
@@ -3497,7 +3509,7 @@
     textSpaced(
       TOUCH
         ? 'TAP ◀ ▶ TO MOVE  ·  TAP ↑ TO JUMP'
-        : 'SPACE / ENTER  PLAY      ← → / A D  MOVE      SPACE / W  JUMP      R  RESTART ROOM      M  MUTE',
+        : 'SPACE / ENTER  CLASSIC      ← → / A D  MOVE      SPACE / W  JUMP      R  RESTART ROOM      M  MUTE',
       W / 2, 440, 1.4, 'center');
 
     ctx.shadowBlur = 0;
@@ -3585,7 +3597,6 @@
       case 'play':
         game.runTime += dt;
         game.roomT += dt;
-        game.enterT += dt;
         updatePlayer(dt);
         break;
       case 'dying':
@@ -3623,7 +3634,7 @@
 
     if (game.state === 'play' || game.state === 'dying' || game.state === 'paused') {
       drawHUD();
-      drawHint();
+      if (showHints && game.state === 'play') drawHint();
     }
 
     if (game.state === 'paused') drawPause();
@@ -3851,38 +3862,21 @@
 
     draw();
 
-    const playingNow = game.state === 'play';
-    if (playingNow !== lastPlaying) {
-      lastPlaying = playingNow;
-      document.body.classList.toggle('playing', playingNow);
-    }
-
-    // Keep the controls in sync with the current screen. Each is shown
-    // exactly when it applies:
-    //   title   -> Play
-    //   play    -> pause control (top right)
-    //   paused  -> pause control, to resume
-    //   win     -> Try Again + Back to Main Menu
-    const atTitle = game.state === 'title';
-    const atWin = game.state === 'win';
-    const canPause = game.state === 'play' || game.state === 'paused';
-    // Quit shows whenever a run is in progress (including while dying/paused).
-    const canQuit = canPause || game.state === 'dying';
-    if (atTitle !== uiAtTitle || atWin !== uiAtWin || canPause !== uiCanPause) {
-      uiAtTitle = atTitle;
-      uiAtWin = atWin;
+    if (game.state !== uiState) {
+      uiState = game.state;
+      const atTitle = uiState === 'title';
+      const atWin = uiState === 'win';
+      const canPause = uiState === 'play' || uiState === 'paused';
+      document.body.classList.toggle('playing', uiState === 'play');
       document.body.classList.toggle('inRun', !atTitle && !atWin);
-      uiCanPause = canPause;
       startBtn.classList.toggle('shown', atTitle);
       afterBtn.classList.toggle('shown', atTitle);
       winBtn.classList.toggle('shown', atWin);
       menuBtn.classList.toggle('shown', atWin);
       pauseBtn.classList.toggle('shown', canPause);
+      quitBtn.classList.toggle('shown', canPause || uiState === 'dying');
+      hintsBtn.hidden = !atTitle && uiState !== 'paused';
       syncStartButton();
-    }
-    if (canQuit !== uiCanQuit) {
-      uiCanQuit = canQuit;
-      quitBtn.classList.toggle('shown', canQuit);
     }
 
     requestAnimationFrame(loop);

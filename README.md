@@ -1,6 +1,6 @@
 # Rainbow Rooms
 
-A single-screen platformer with two ways to play. **Play** starts 45 classic rooms in nine colour chapters. **Afterglow** starts five night rooms where your last jump becomes a bridge.
+A single-screen platformer with two ways to play. **Classic** starts 45 rooms in nine colour chapters. **Afterglow** starts five night rooms where your last jump becomes a bridge.
 
 Open `index.html` to play either mode. Everything runs in the browser without a build step or downloaded assets. The [original online game](https://roboash.github.io/rainbow-rooms/) is maintained separately.
 
@@ -14,6 +14,12 @@ python3 -m http.server 8000
 ```
 
 Best played in a desktop browser. On a phone or tablet, landscape orientation gives the room more space, and touch controls appear automatically.
+
+## Switching modes and hints
+
+Choose **Quit** during a run or **Back to Main Menu** after a win. Then select **Classic** or **Afterglow**. Switching modes starts a new run.
+
+**Game hints** starts off. Turn it on from the title or pause screen to see clues in the first three Classic rooms and all five Afterglow rooms. The browser remembers your choice for both modes.
 
 ## Controls
 
