@@ -5,7 +5,7 @@ async page => {
   try {
     await tab.addInitScript(() => {
       localStorage.setItem('mono-rooms.best.v3', '125');
-      localStorage.setItem('afterglow.best.v1', '32');
+      localStorage.setItem('afterglow.best.v2', '32');
     });
     await tab.goto(new URL('/?debug=1', page.url()).href);
     const menu = tab.getByRole('group', { name: 'Choose a mode' });
@@ -13,9 +13,9 @@ async page => {
     const glow = menu.getByRole('button', { name: /Afterglow/i });
     await tab.locator('#startBtn').waitFor();
     if (!await menu.isVisible()) throw Error('Missing mode chooser');
-    for (const [card, count, time] of [[classic, 45, '02:05.0'], [glow, 5, '00:32.0']]) {
+    for (const [card, count, time] of [[classic, 45, '02:05.0'], [glow, 15, '00:32.0']]) {
       const text = (await card.innerText()).toLowerCase();
-      if (!text.includes(count + ' rooms') || !text.includes(time)) {
+      if (await card.locator('.roomCount').textContent() !== count + ' rooms' || !text.includes(time)) {
         throw Error('Missing room count or best time on ' + text);
       }
     }

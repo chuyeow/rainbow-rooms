@@ -213,6 +213,7 @@
     transition:transform .1s ease, background .18s ease, border-color .18s ease;
     z-index:4;
   }
+  #quitBtn.night{left:16%}
   #quitBtn.shown{display:block}
   #quitBtn:hover{border-color:var(--start-fg,#f5f2ff)}
   #quitBtn:active{transform:scale(.94)}
@@ -731,7 +732,7 @@
   }
 
   const CLASSIC_BEST = 'mono-rooms.best.v3';
-  const GLOW_BEST = 'afterglow.best.v1';
+  const GLOW_BEST = 'afterglow.best.v2';
   function loadBest(key = CLASSIC_BEST) {
     try {
       const v = parseFloat(localStorage.getItem(key));
@@ -747,6 +748,10 @@
   /* ------------------------------------------------------------------ */
   const floor = (x, w, top = 460) => ({ x, y: top, w, h: H - top + 80 });
   const block = (x, top, w, h) => ({ x, y: top, w, h });
+
+  // A relay lights one plate per jump. The next star waits for a fresh trail.
+  const star = (drop, plate, hint) => ({ drop, plate, hint, base: 460, top: 146 });
+  const upperStar = (drop, plate, hint) => ({ drop, plate, hint, base: 260, top: 116 });
 
   const AFTERGLOW = [
     {
@@ -764,21 +769,101 @@
     {
       name: 'Stardrop', hue: 205, spawn: { x: 120, foot: 460 },
       solids: [floor(0, 960)], spikes: [{ x: 422, w: 98, base: 460 }],
-      drop: 491, plate: 700, exit: { x: 866, base: 460 },
+      stars: [star(491, 700)], exit: { x: 866, base: 460 },
       hint: 'CATCH THE STAR ON THE RIGHT SLOPE'
     },
     {
       name: 'Backspin', hue: 315, spawn: { x: 816, foot: 460 },
       solids: [floor(0, 960)], spikes: [{ x: 440, w: 98, base: 460 }],
-      drop: 469, plate: 260, exit: { x: 46, base: 460 },
+      stars: [star(469, 260)], exit: { x: 46, base: 460 },
       hint: 'SEND THE STAR LEFT'
     },
     {
       name: 'Daybreak', hue: 24, spawn: { x: 110, foot: 460 },
       solids: [floor(0, 960), block(590, 255, 370, 24)],
-      spikes: [{ x: 435, w: 98, base: 460 }], drop: 503, plate: 704,
+      spikes: [{ x: 435, w: 98, base: 460 }], stars: [star(503, 704)],
       exit: { x: 788, base: 255 }, hint: 'LIGHT THE SWITCH · THEN CLIMB',
       nextHint: 'JUMP RIGHT FROM THE CREST'
+    },
+    {
+      name: 'High Note', hue: 192, spawn: { x: 100, foot: 460 },
+      solids: [floor(0, 960)],
+      spikes: [{ x: 310, w: 92, base: 460 }, { x: 579, w: 240, base: 460, gate: 'key' }],
+      keys: [{ x: 441, y: 199, gate: 'key' }], exit: { x: 866, base: 460 },
+      hint: 'DRAW AN ARC UNDER THE KEY', nextHint: 'JUMP FROM THE CREST TO CLEAR THE SPIKES'
+    },
+    {
+      name: 'Undertow', hue: 227, spawn: { x: 120, foot: 460 },
+      solids: [floor(0, 960), block(566, 255, 394, 22)],
+      spikes: [{ x: 409, w: 102, base: 460 }, { x: 730, w: 78, base: 255 }],
+      stars: [star(424, 207)], exit: { x: 871, base: 255 },
+      hint: 'YOU GO RIGHT · THE STAR GOES LEFT', nextHint: 'CLIMB RIGHT · JUMP AGAIN ON THE LEDGE'
+    },
+    {
+      name: 'Moon Ferry', hue: 280, spawn: { x: 82, foot: 460 },
+      solids: [floor(0, 960), block(802, 174, 158, 22)],
+      spikes: [{ x: 264, w: 104, base: 460 }, { x: 550, w: 410, base: 460 }],
+      movers: [{ x: 422, y: 258, w: 138, h: 16, ax: 206, period: 4.2 }],
+      exit: { x: 866, base: 174 },
+      hint: 'MAKE A STEP BELOW THE FERRY', nextHint: 'BOARD ON THE LEFT · LEAP FROM THE RIGHT'
+    },
+    {
+      name: 'Gemini', hue: 318, spawn: { x: 72, foot: 460 },
+      solids: [floor(0, 960)],
+      spikes: [{ x: 246, w: 102, base: 460 }, { x: 606, w: 102, base: 460 }],
+      stars: [star(335, 456), star(695, 816, 'SEND THE SECOND STAR RIGHT')], exit: { x: 884, base: 460 },
+      hint: 'LIGHT THE FIRST PLATE', nextHint: 'BOTH STARS HOME · HEAD RIGHT'
+    },
+    {
+      name: 'Boomerang', hue: 8, spawn: { x: 120, foot: 460 },
+      solids: [floor(0, 960)], spikes: [{ x: 419, w: 108, base: 460 }],
+      stars: [star(511, 730), star(435, 227, 'JUMP BACK · SEND THE SECOND STAR LEFT')], exit: { x: 44, base: 460 },
+      hint: 'SEND THE FIRST STAR AWAY', nextHint: 'RETURN TO THE START'
+    },
+    {
+      name: 'Parallax', hue: 170, spawn: { x: 864, foot: 460 },
+      solids: [floor(0, 960), block(390, 248, 180, 22)],
+      spikes: [{ x: 612, w: 102, base: 460 }, { x: 252, w: 102, base: 460 }],
+      stars: [star(701, 836), star(265, 141, 'SEND THE SECOND STAR LEFT')], exit: { x: 456, base: 248 },
+      hint: 'SEND THE STARS TO OPPOSITE EDGES', nextHint: 'CLIMB BACK TO THE CENTRE'
+    },
+    {
+      name: 'The Loft', hue: 215, spawn: { x: 82, foot: 460 },
+      solids: [floor(0, 960), block(411, 260, 549, 20)],
+      spikes: [{ x: 263, w: 100, base: 460 }, { x: 562, w: 92, base: 260 }],
+      stars: [upperStar(645, 804)], exit: { x: 874, base: 260 },
+      hint: 'DRAW A SECOND ARC UPSTAIRS', nextHint: 'FOLLOW THE STAR'
+    },
+    {
+      name: 'Night Train', hue: 255, moonX: 175, spawn: { x: 82, foot: 460 },
+      solids: [floor(0, 960), block(818, 218, 142, 22)],
+      spikes: [{ x: 264, w: 104, base: 460 }, { x: 538, w: 422, base: 460 }],
+      stars: [star(278, 123)], keys: [{ x: 622, y: 123 }],
+      movers: [{ x: 422, y: 258, w: 154, h: 16, ax: 216, period: 4.2 }],
+      exit: { x: 873, base: 218 },
+      hint: 'LIGHT THE PLATE BEFORE BOARDING', nextHint: 'JUMP FOR THE KEY · LAND BACK ON THE FERRY'
+    },
+    {
+      name: 'Switchback', hue: 303, moonX: 741, spawn: { x: 120, foot: 460 },
+      solids: [floor(0, 960), block(0, 260, 379, 20)],
+      spikes: [{ x: 417, w: 100, base: 460 }, { x: 167, w: 88, base: 260 }],
+      stars: [star(506, 714), upperStar(184, 95, 'ROLL THE UPPER STAR LEFT')], exit: { x: 22, base: 260 },
+      hint: 'ROLL RIGHT · CLIMB LEFT', nextHint: 'FOLLOW THE UPPER STAR LEFT'
+    },
+    {
+      name: 'Constellation', hue: 28, spawn: { x: 72, foot: 460 },
+      solids: [floor(0, 960), block(208, 260, 375, 20), block(0, 176, 105, 20)],
+      spikes: [
+        { x: 246, w: 102, base: 460 }, { x: 606, w: 102, base: 460 },
+        { x: 338, w: 96, base: 260 }
+      ],
+      stars: [
+        { ...star(335, 456), top: 304 },
+        star(695, 816, 'SEND THE SECOND STAR RIGHT'),
+        upperStar(350, 252, 'CLIMB LEFT · ROLL THE LAST STAR LEFT')
+      ],
+      keys: [{ x: 113, y: 118 }], exit: { x: 24, base: 176 },
+      hint: 'LIGHT BOTH PLATES BELOW', nextHint: 'LEAP LEFT THROUGH THE KEY'
     }
   ];
 
@@ -2526,12 +2611,13 @@
       playerOutline: '#1a1031', doorOuter: '#ffe59d', doorInner: '#281e4b',
       doorGlow: 'rgba(255,190,96,.45)'
     });
+    quitBtn.classList.toggle('night', game.rooms === AFTERGLOW);
     game.roomIndex = i;
     game.def = def;
     game.pal = pal;
     game.level = buildLevel(def);
     game.backdrop = game.rooms === AFTERGLOW
-      ? nightSky(def.hue, i) : makeBackdrop(pal, def.hue * 131 + i * 977, def);
+      ? nightSky(def.hue, i, def.moonX) : makeBackdrop(pal, def.hue * 131 + i * 977, def);
     game.floaters = makeFloaters(def.hue * 17 + i * 53);
     game.roomT = 0;
     game.particles = [];
@@ -2547,7 +2633,13 @@
   function resetPlayer() {
     const s = game.def.spawn;
     if (game.rooms === AFTERGLOW) {
-      game.level.glow = { path: [], drawing: null, ball: null, lit: !game.def.drop };
+      const stars = game.def.stars || [];
+      game.level.glow = {
+        path: [], drawing: null, ball: null, stars, stage: 0,
+        get lit() { return this.stage === stars.length; }
+      };
+      for (const key of game.level.keys) key.collected = false;
+      for (const spike of game.level.spikes) spike.active = true;
       game.level.exit.trigger.w = game.level.exit.w;
     }
     game.player = {
@@ -2783,32 +2875,40 @@
     return surface;
   }
 
-  function fallingStar(x) {
-    return { x, y: 155, vx: 0, vy: 0, rolling: false };
+  function doorOpen(level) {
+    return !level.glow || (level.glow.lit && level.keys.every(key => key.collected));
   }
 
-  function rollStar(ball, path, def, dt) {
+  function fallingStar({ drop, top }) {
+    return { x: drop, y: top + 9, vx: 0, vy: 0, rolling: false };
+  }
+
+  function rollStar(ball, path, target, level, dt) {
     const surface = surfaceAt(path, ball.x);
     let { x, y, vx, vy } = ball;
     vy += 900 * dt;
-    const rolling = surface && (ball.rolling || (y <= surface.y && y + vy * dt >= surface.y));
+    const rolling = surface && surface.y <= target.base &&
+      (ball.rolling || (y <= surface.y && y + vy * dt >= surface.y));
     if (rolling) {
       y = surface.y;
       vy = 0;
       const slope = surface.slope;
       vx = clamp(vx + 1050 * slope / (1 + slope * slope) * dt, -290, 290);
     } else {
-      y = Math.min(460, y + vy * dt);
+      y = Math.min(target.base, y + vy * dt);
     }
     x += vx * dt;
-    if (y >= 455 && Math.abs(x - def.plate) < 22) return { lit: true };
-    const missed = x < 0 || x > W || (y >= 460 && !vx) ||
-      def.spikes.some(s => x > s.x && x < s.x + s.w && y >= s.base - 20);
-    return missed ? fallingStar(def.drop) : { x, y, vx, vy, rolling: !!rolling };
+    if (y >= target.base - 5 && Math.abs(x - target.plate) < 22) return { lit: true };
+    const offDeck = y >= target.base && (!vx || !level.solids.some(
+      s => s.y === target.base && x >= s.x && x <= s.x + s.w));
+    const missed = x < 0 || x > W || offDeck || level.spikes.some(
+      s => s.active && s.base === target.base && x > s.x && x < s.x + s.w && y >= s.base - 20);
+    return missed ? fallingStar(target) : { x, y, vx, vy, rolling: !!rolling };
   }
 
   function advanceGlow(glow, p, oldFeet, wasGround, dt) {
     const x = p.x + p.w / 2;
+    const target = glow.stars[glow.stage];
     const surface = surfaceAt(glow.path, x);
     if (surface && p.vy >= 0) {
       // Walk up or down a slope, but only land on it from above in flight.
@@ -2825,22 +2925,23 @@
       if (p.onGround) {
         glow.path = glow.drawing;
         glow.drawing = null;
-        if (!glow.lit) glow.ball = fallingStar(game.def.drop);
+        // A relay on another floor waits until a jump starts on its deck.
+        if (target) glow.ball = glow.path[0].y <= target.base ? fallingStar(target) : null;
       }
     }
     if (!glow.ball) return;
-    const next = rollStar(glow.ball, glow.path, game.def, dt);
+    const next = rollStar(glow.ball, glow.path, target, game.level, dt);
     if (next.lit) {
-      glow.lit = true;
+      glow.stage++;
       glow.ball = null;
-      burst(game.def.plate, 450, 22, ['#fff8b0', '#ffb73b', '#fff'], { speed: 150 });
+      burst(target.plate, target.base - 10, 22, ['#fff8b0', '#ffb73b', '#fff'], { speed: 150 });
       Sound.key();
     } else {
       glow.ball = next;
     }
   }
 
-  function nightSky(hue, index) {
+  function nightSky(hue, index, mx = index % 2 ? 176 : 775) {
     const canvas = document.createElement('canvas');
     canvas.width = W * 2;
     canvas.height = H * 2;
@@ -2865,7 +2966,7 @@
         g.fillRect(x, y, size, size);
       }
     }
-    const mx = index % 2 ? 176 : 775, my = 145;
+    const my = 145;
     const halo = g.createRadialGradient(mx, my, 22, mx, my, 127);
     halo.addColorStop(0, '#ffe2a33d');
     halo.addColorStop(1, '#ffe2a300');
@@ -2875,9 +2976,10 @@
     g.beginPath();
     g.arc(mx, my, 35, 0, TAU);
     g.clip();
-    if (index < 4) {
-      g.moveTo(mx + 48 + index * 9, my - 10);
-      g.arc(mx + 14 + index * 9, my - 10, 34, 0, TAU);
+    const phase = index % 5;
+    if (phase < 4) {
+      g.moveTo(mx + 48 + phase * 9, my - 10);
+      g.arc(mx + 14 + phase * 9, my - 10, 34, 0, TAU);
     }
     g.fillStyle = '#fff1c0';
     g.fill('evenodd');
@@ -2897,27 +2999,48 @@
     return canvas;
   }
 
-  function drawGlow(glow) {
-    const def = game.def;
+  function drawRelay({ drop, plate, top, base }, active, done, ball) {
     ctx.save();
-    if (def.drop) {
-      const x = def.drop, target = def.plate;
-      ctx.strokeStyle = '#ffde8877';
-      if (!glow.lit) {
-        ctx.setLineDash([2, 8]);
-        ctx.beginPath(); ctx.moveTo(x, 161); ctx.lineTo(x, 422); ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#ffe6a2';
-      ctx.beginPath(); ctx.arc(x, 146, 17, 0, TAU); ctx.stroke();
-      ctx.fillStyle = glow.lit ? '#80ffcb' : '#ffbd4b';
-      ctx.shadowColor = ctx.fillStyle;
-      ctx.shadowBlur = 13;
-      roundRectPath(target - 28, glow.lit ? 456 : 451, 56, glow.lit ? 4 : 9, 4);
-      ctx.fill();
-      ctx.shadowBlur = 0;
+    const color = done ? '#80ffcb' : '#ffcd67';
+    if (!active && !done) ctx.globalAlpha = .43;
+    if (active) {
+      ctx.strokeStyle = '#ffde88aa';
+      ctx.setLineDash([2, 8]);
+      ctx.beginPath(); ctx.moveTo(drop, top + 16); ctx.lineTo(drop, base - 38); ctx.stroke();
+      ctx.setLineDash([]);
     }
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = done ? '#80ffcb88' : '#ffe6a2';
+    ctx.beginPath(); ctx.arc(drop, top, 17, 0, TAU); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 13;
+    const h = done ? 4 : 9;
+    roundRectPath(plate - 28, base - h, 56, h, 4);
+    ctx.fill();
+    if (active || done) {
+      const x = ball ? ball.x : done ? plate : drop;
+      const y = ball ? ball.y - 10 : done ? base - 14 : top;
+      ctx.translate(x, y);
+      ctx.rotate(x / 10);
+      ctx.shadowColor = '#ffb337';
+      ctx.shadowBlur = 15;
+      ctx.fillStyle = '#ffb329';
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fffbe0';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 ? 3 : 9;
+        ctx.lineTo(Math.cos(i * TAU / 8) * r, Math.sin(i * TAU / 8) * r);
+      }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawGlow(glow) {
+    ctx.save();
     for (const path of [glow.path, glow.drawing]) {
       if (!path?.length) continue;
       const solid = path === glow.path;
@@ -2951,26 +3074,11 @@
       }
       ctx.globalAlpha = 1;
     }
-    if (def.drop) {
-      const ball = glow.ball;
-      const x = ball ? ball.x : glow.lit ? def.plate : def.drop;
-      const y = ball ? ball.y - 10 : glow.lit ? 446 : 146;
-      ctx.translate(x, y);
-      ctx.rotate(x / 10);
-      ctx.shadowColor = '#ffb337';
-      ctx.shadowBlur = 15;
-      ctx.fillStyle = '#ffb329';
-      ctx.beginPath(); ctx.arc(0, 0, 10, 0, TAU); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = '#fffbe0';
-      ctx.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const r = i % 2 ? 3 : 9;
-        ctx.lineTo(Math.cos(i * TAU / 8) * r, Math.sin(i * TAU / 8) * r);
-      }
-      ctx.fill();
-    }
     ctx.restore();
+    glow.stars.forEach((target, i) => {
+      const active = i === glow.stage;
+      drawRelay(target, active, i < glow.stage, active && glow.ball);
+    });
   }
 
   function drawLock(d) {
@@ -3171,7 +3279,7 @@
       if (aabb(hit, sp.hit)) { die(); return; }
     }
     if (p.y > H + 90) { die(); return; }
-    if ((!glow || glow.lit) && aabb(hit, lvl.exit.trigger)) completeRoom();
+    if (doorOpen(lvl) && aabb(hit, lvl.exit.trigger)) completeRoom();
   }
 
   // Hidden trap spikes: reveal when the player gets close, stay shown while
@@ -3447,7 +3555,7 @@
     if (lvl.glow) drawGlow(lvl.glow);
     else drawAmbient(game.floaters, pal, game.roomT);
 
-    if (!lvl.glow || lvl.glow.lit) drawDoorGlow(lvl.exit, pal);
+    if (doorOpen(lvl)) drawDoorGlow(lvl.exit, pal);
 
     for (const s of lvl.solids) drawSolid(s, pal, false);
     for (const m of lvl.movers) drawSolid(m, pal, true);
@@ -3471,7 +3579,7 @@
     }
     for (const k of lvl.keys) if (!k.collected) drawKey(k, pal);
     drawDoor(lvl.exit, pal);
-    if (lvl.glow && !lvl.glow.lit) drawLock(lvl.exit);
+    if (!doorOpen(lvl)) drawLock(lvl.exit);
     drawPlayer(pal);
     drawParticles();
   }
@@ -3544,8 +3652,10 @@
     // Keep opted-in clues visible even when enabled midway through a room.
     const glow = game.level.glow;
     if (glow) {
-      const active = glow.lit && glow.path.length && (def.drop || glow.path.some(point => point.y < 385));
-      const hint = active ? def.nextHint || 'SWITCH LIT · REACH THE DOOR' : def.hint;
+      const active = glow.lit && glow.path.length && (glow.stars.length || glow.path.some(point => point.y < 385));
+      let hint = active ? def.nextHint || 'SWITCH LIT · REACH THE DOOR' : def.hint;
+      if (glow.stage && !glow.lit) hint = glow.stars[glow.stage].hint;
+      if (game.level.keys.length && doorOpen(game.level)) hint = 'KEY FOUND · REACH THE DOOR';
       ctx.save();
       ctx.font = (TOUCH ? '700 23px ' : '700 17px ') + SANS;
       ctx.fillStyle = '#fff1ca';
@@ -3639,7 +3749,7 @@
 
     ctx.globalAlpha = reveal * 0.75;
     ctx.font = `600 12px ${SANS}`;
-    textSpaced(game.rooms === AFTERGLOW ? 'AFTERGLOW · FIVE ROOMS' : 'ONE COLOUR EACH · ONE HUE EVERY FIVE ROOMS', W / 2, 216, 1.8, 'center');
+    textSpaced(game.rooms === AFTERGLOW ? `AFTERGLOW · ${game.rooms.length} ROOMS` : 'ONE COLOUR EACH · ONE HUE EVERY FIVE ROOMS', W / 2, 216, 1.8, 'center');
 
     const stats = [
       ['TIME', fmtTime(game.runTime)],

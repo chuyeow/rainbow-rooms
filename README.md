@@ -1,6 +1,6 @@
 # Rainbow Rooms
 
-A single-screen platformer with two ways to play. **Classic** starts 45 rooms in nine colour chapters. **Afterglow** starts five night rooms where your last jump becomes a bridge.
+A single-screen platformer with two ways to play. **Classic** starts 45 rooms in nine colour chapters. **Afterglow** starts 15 night rooms where your last jump becomes a bridge.
 
 Open `index.html` to play either mode. Everything runs in the browser without a build step or downloaded assets. The [original online game](https://roboash.github.io/rainbow-rooms/) is maintained separately.
 
@@ -21,7 +21,7 @@ Tap the **Classic** or **Afterglow** card to start. On a keyboard, use `←` or 
 
 Choose **Quit** during a run or **Back to Main Menu** after a win to switch modes. Switching starts a new run.
 
-**Game hints** starts off. Turn it on from the title or pause screen to see clues in the first three Classic rooms and all five Afterglow rooms. The browser remembers your choice for both modes.
+**Game hints** starts off. Turn it on from the title or pause screen to see clues in the first three Classic rooms and all 15 Afterglow rooms. The browser remembers your choice for both modes.
 
 ## Controls
 
@@ -49,8 +49,20 @@ Choose **Afterglow** on the title screen or [start the chapter directly](./index
 | Stardrop | Catch the falling star on the right slope and roll it onto the switch. |
 | Backspin | Shift your takeoff so the star rolls left. |
 | Daybreak | Light the switch and climb the same arc to reach the door. |
+| High Note | Leap off the trail to grab the key and clear the long spike bed. |
+| Undertow | Send the star left, then climb right and clear the upper spikes. |
+| Moon Ferry | Board a moving platform from the crest and ride it to the high ledge. |
+| Gemini | Roll two stars right, one jump per switch. |
+| Boomerang | Cross the same spikes twice, sending a star each way. |
+| Parallax | Send the stars to opposite edges and climb back to the middle. |
+| The Loft | Reach the balcony and draw a new ramp for the upstairs star. |
+| Night Train | Send the star back, board the ferry and jump for the key mid-ride. |
+| Switchback | Roll the first star right, then climb left to reverse direction upstairs. |
+| Constellation | Light three plates across two floors and catch the key on the final leap. |
 
-A missed star drops again. Change its direction by moving the peak of your jump to the other side of the dotted line. The star rings a chime when it unlocks the door. Classic and Afterglow keep separate best times.
+The dotted line marks the active star. Move the peak of your jump to the other side of the line to change which way it rolls. A miss drops the star again. When a plate turns green, the next star waits for a new jump on its floor. Collect any keys and light every plate to unlock the door. Dying resets that room.
+
+Classic and Afterglow keep separate best times. The 15-room chapter starts a fresh record and leaves the old five-room time in browser storage.
 
 ## Classic colour chapters
 
@@ -299,7 +311,7 @@ The in-room HUD (room number, room name, progress ticks, timer and death count) 
 
 ## Dev shortcuts
 
-Use `?chapter=afterglow&room=2` to practise Stardrop.
+Use `?chapter=afterglow&room=2` to practise Stardrop. [Start at High Note](./index.html?chapter=afterglow&room=5) for the ten new rooms or [jump to Constellation](./index.html?chapter=afterglow&room=14) for the finale. Starting partway through a chapter leaves your best time alone.
 
 - `?room=11` — boot straight into a room (0–44, zero-based).
 - `?debug=1` — expose `window.__MONO` with the game state, input, teleport and room/transition helpers.
