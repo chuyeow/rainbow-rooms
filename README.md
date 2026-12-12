@@ -32,7 +32,7 @@ Best played in a desktop browser. On a phone or tablet, landscape orientation gi
 | Mute | `M` |
 | Start / play again | `Space`, `Enter`, or tap |
 
-Touch: `←` / `→` pads on the left, jump pad on the right.
+On touchscreens the controls sit below the room. Hold `←` or `→` to move and tap or hold `↑` to jump.
 
 ## Colour chapters
 
@@ -276,7 +276,8 @@ The in-room HUD (room number, room name, progress ticks, timer and death count) 
 - Door triggers extend to the right wall so a fast jump can't sail past one.
 - Tiny WebAudio synth for jumps, landings, deaths, doors and the victory jingle.
 - **Lo-fi background music**: a ~104 second loop (74 BPM) synthesised live in the browser — a ii-V-I-vi progression with a soft electric-piano comp, upright bass, brushed drums, swung hats and a sparse pentatonic melody. It plays continuously on every screen and loops seamlessly. No audio file is loaded.
-- Music starts on your first key press or click (browsers block audio until you interact), and `M` mutes both the music and the sound effects. Mute state and best time live in `localStorage`.
+- Music starts on the first tap, click or key press. Pausing freezes the music until you resume, restart or quit to the menu. `M` mutes both music and sound effects.
+- Mute and best time live in `localStorage`. Only full runs starting in Dawn with debug mode off can set a best time. Skipping ahead starts a practice run.
 
 ## Dev shortcuts
 
@@ -286,3 +287,13 @@ The in-room HUD (room number, room name, progress ticks, timer and death count) 
 `preview.png` is a montage of rooms 1, 3, 6, 9, 11 and 12.
 
 `raccoon-io.html` is an unrelated earlier prototype kept in the folder for reference; it is not part of the game.
+
+## Browser checks
+
+With the local server running on port 8000 and Playwright CLI installed, run these commands from the repository root. The checks use a fresh browser context with its own storage.
+
+```bash
+playwright-cli open http://127.0.0.1:8000/
+playwright-cli run-code --filename tests/game.js
+playwright-cli close
+```

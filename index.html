@@ -14,20 +14,28 @@
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
   body{
+    --screen:100vh;
+    --controls:0px;
+    --pad:clamp(52px,14vh,72px);
     background:#07070b;
     color:#eee;
     overflow:hidden;
     display:flex;
+    flex-direction:column;
     align-items:center;
     justify-content:center;
     font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
     -webkit-user-select:none;user-select:none;
     touch-action:none;
   }
+  @supports (height:100dvh){body{height:100dvh;--screen:100dvh}}
+  body.touch.inRun{--controls:calc(var(--pad) + 20px + env(safe-area-inset-bottom,0px))}
   #stage{
     position:relative;
-    width:min(100vw,calc(100vh * 16 / 9));
-    height:min(100vh,calc(100vw * 9 / 16));
+    width:min(100%,calc((var(--screen) - var(--controls)) * 16 / 9));
+    aspect-ratio:16 / 9;
+    container-type:inline-size;
+    flex:none;
     background:#07070b;
     overflow:hidden;
   }
@@ -47,8 +55,8 @@
     user-select:none;
   }
   .uiBtn{
+    translate:-50% -50%;
     position:absolute;
-    transform:translate(-50%,-50%);
     display:none;
     pointer-events:auto;
     padding:14px 26px;
@@ -68,8 +76,8 @@
     -webkit-backdrop-filter:blur(6px);
     transition:transform .1s ease, background .18s ease, border-color .18s ease;
   }
-  .uiBtn:hover{transform:translate(-50%,-50%) scale(1.045)}
-  .uiBtn:active{transform:translate(-50%,-50%) scale(.97)}
+  .uiBtn:hover{transform:scale(1.045)}
+  .uiBtn:active{transform:scale(.97)}
   .uiBtn.shown{display:block}
   .uiBtn.pulse{animation:startPulse 1.9s ease-in-out infinite}
   @keyframes startPulse{
@@ -77,13 +85,25 @@
     50%{opacity:1; border-color:var(--start-fg,#f5f2ff)}
   }
   @media (prefers-reduced-motion: reduce){.uiBtn.pulse{animation:none;opacity:.92}}
-  #startBtn{left:50%; top:68.15%}   /* title screen: where the start text was */
-  #winBtn{left:50%; top:66.5%; --start-fg:#f5f2ff}      /* win screen: primary */
-  #menuBtn{left:50%; top:78%; font-size:11px; letter-spacing:2.2px; padding:11px 20px}
+  #startBtn{left:50%;top:69%}
+  #victory{
+    position:absolute;
+    top:63%;width:100%;
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  #victory .uiBtn{position:static;translate:none}
+  #menuBtn{font-size:11px;letter-spacing:2.2px;padding:11px 20px}
+  @container (max-width:760px){
+    #victory{top:67%;flex-direction:row;justify-content:center;gap:8px}
+    #victory .uiBtn{font-size:11px;letter-spacing:1.2px;padding:0 12px;min-height:44px}
+    #startBtn{padding:9px 22px}
+    #verLabel{font-size:8px;bottom:3px}
+  }
   #quitBtn{
     position:absolute;
-    left:118px;
-    top:26px;
+    left:12%;
+    top:max(6.3%,20px);
+    translate:0 -50%;
     display:none;
     pointer-events:auto;
     padding:5px 11px;
@@ -111,7 +131,7 @@
     position:absolute;
     /* sits left of the playtime readout, in the top-right HUD row */
     right:15.5%;
-    top:6.3%;
+    top:max(6.3%,20px);
     transform:translateY(-50%);
     display:none;
     pointer-events:auto;
@@ -134,52 +154,53 @@
   #pauseBtn:active{transform:translateY(-50%) scale(.92)}
   #pauseBtn .bars{display:flex;gap:4px}
   #pauseBtn .bars i{display:block;width:4px;height:15px;border-radius:1.5px;background:currentColor}
-  #touch{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .22s ease;display:none}
-  @media (pointer:coarse){#touch{display:block}}
-  body.touch #touch{display:block}
-  body.playing #touch{opacity:1}
-  body:not(.playing) .tbtn{pointer-events:none}
+  /* Keep the pad row reserved while paused, respawning or changing rooms. */
+  #touch{
+    display:none;
+    width:min(100%,960px);
+    height:var(--controls);
+    padding:10px 4% calc(10px + env(safe-area-inset-bottom,0px));
+    gap:12px;
+  }
+  body.touch.inRun #touch{display:flex}
+  body:not(.playing) #touch{visibility:hidden}
   .tbtn{
-    position:absolute;
-    bottom:5.5%;
-    pointer-events:auto;
+    width:var(--pad);height:var(--pad);
     display:grid;place-items:center;
     border-radius:50%;
     border:1.5px solid var(--pad-line);
-    background:var(--pad-bg);
+    background:var(--pad-base);
     color:var(--pad-fg);
     font-family:ui-sans-serif,system-ui,sans-serif;
     font-size:23px;
     line-height:1;
     padding:0;
     -webkit-tap-highlight-color:transparent;
-    backdrop-filter:blur(5px);
-    -webkit-backdrop-filter:blur(5px);
     touch-action:none;
     transition:transform .08s ease,background .15s ease;
   }
-  .tbtn:active{transform:scale(.93);background:var(--pad-line)}
-  #btnL{left:4%;width:64px;height:64px}
-  #btnR{left:calc(4% + 76px);width:64px;height:64px}
-  #btnJ{right:4%;width:76px;height:76px;font-size:27px}
+  .tbtn.active{transform:scale(.93);border-color:currentColor;box-shadow:inset 0 0 0 40px var(--pad-bg)}
+  #btnJ{margin-left:auto;font-size:27px}
 </style>
 </head>
 <body>
 <div id="stage">
   <canvas id="game" width="960" height="540" aria-label="Rainbow Rooms platformer"></canvas>
   <button id="startBtn" class="uiBtn pulse" type="button">Play</button>
-  <button id="winBtn" class="uiBtn pulse" type="button">Try Again</button>
-  <button id="menuBtn" class="uiBtn" type="button">Back to Main Menu</button>
+  <div id="victory">
+    <button id="winBtn" class="uiBtn pulse" type="button">Try Again</button>
+    <button id="menuBtn" class="uiBtn" type="button">Back to Main Menu</button>
+  </div>
   <button id="pauseBtn" type="button" aria-label="Pause">
     <span class="bars"><i></i><i></i></span>
   </button>
   <button id="quitBtn" type="button">Quit</button>
   <div id="verLabel">ver.2.276</div>
-  <div id="touch" aria-hidden="true">
-    <button class="tbtn" id="btnL" tabindex="-1">←</button>
-    <button class="tbtn" id="btnR" tabindex="-1">→</button>
-    <button class="tbtn" id="btnJ" tabindex="-1">↑</button>
-  </div>
+</div>
+<div id="touch" aria-hidden="true">
+  <button class="tbtn" id="btnL" tabindex="-1">←</button>
+  <button class="tbtn" id="btnR" tabindex="-1">→</button>
+  <button class="tbtn" id="btnJ" tabindex="-1">↑</button>
 </div>
 <script>
 'use strict';
@@ -358,27 +379,15 @@
     // Pause/resume the looping music without losing its place.
     pauseMusic() {
       if (!this.musicOn || !this.ctx) return;
-      const c = this.ctx;
-      this.setMusicVolume(0);
-      if (c.state === 'running') { try { c.suspend(); } catch (e) {} }
+      this.ctx.suspend().catch(() => {});
       if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; }
     },
 
     resumeMusic() {
       if (!this.musicOn || !this.ctx) return;
-      const c = this.ctx;
-      const resume = () => {
-        // Re-anchor the scheduling clock to "now" so nothing is scheduled in
-        // the past after the gap.
-        this.musicNextTime = c.currentTime + 0.08;
-        this.setMusicVolume(this.muted ? 0 : 0.34);
-        this.scheduleMusic();
-      };
-      if (c.state === 'suspended') {
-        try { c.resume().then(resume).catch(resume); } catch (e) { resume(); }
-      } else {
-        resume();
-      }
+      // Suspending freezes the audio clock, including already queued notes.
+      this.ctx.resume().catch(() => {});
+      this.scheduleMusic();
     },
 
     startMusic() {
@@ -563,7 +572,7 @@
     Sound.muted = !Sound.muted;
     try { localStorage.setItem('mono-rooms.muted', Sound.muted ? '1' : '0'); } catch (e) {}
     Sound.setMusicVolume(Sound.muted ? 0 : 0.34);
-    if (!Sound.muted) { Sound.init(); Sound.ui(); }
+    if (!Sound.muted && game.state !== 'paused') { Sound.init(); Sound.ui(); }
   }
 
   function loadBest() {
@@ -2217,6 +2226,7 @@
     titleT: 0,
     winT: 0,
     newBest: false,
+    practice: false,
     best: loadBest()
   };
 
@@ -2328,6 +2338,7 @@
     root.setProperty('--pad-fg', pal.padFg);
     root.setProperty('--pad-line', pal.padLine);
     root.setProperty('--pad-bg', pal.padBg);
+    root.setProperty('--pad-base', pal.bg2);
   }
 
   function resetPlayer() {
@@ -2346,6 +2357,7 @@
   /* ------------------------------------------------------------------ */
   function startRun(startIndex = 0) {
     Sound.init();
+    game.practice = startIndex !== 0 || qs.has('debug');
     game.runTime = 0;
     game.deaths = 0;
     game.newBest = false;
@@ -2363,6 +2375,7 @@
     if (game.state === 'title' || game.state === 'win') { startRun(0); return; }
     if (game.state !== 'play' && game.state !== 'paused' && game.state !== 'dying') return;
     const idx = game.roomIndex;
+    setPaused(false);
     game.state = 'play';
     game.shake = 0;
     game.transition = null;
@@ -2414,7 +2427,7 @@
     game.state = 'win';
     game.winT = 0;
     game.transition = null;
-    game.newBest = game.best === null || game.runTime < game.best;
+    game.newBest = !game.practice && (game.best === null || game.runTime < game.best);
     if (game.newBest) {
       game.best = game.runTime;
       saveBest(game.runTime);
@@ -3191,8 +3204,8 @@
     textSpaced(
       TOUCH
         ? 'TAP ◀ ▶ TO MOVE  ·  TAP ↑ TO JUMP'
-        : '← → / A D  MOVE      SPACE / W  JUMP      R  RESTART ROOM      M  MUTE',
-      W / 2, 404, 1.4, 'center');
+        : 'SPACE / ENTER  PLAY      ← → / A D  MOVE      SPACE / W  JUMP      R  RESTART ROOM      M  MUTE',
+      W / 2, 440, 1.4, 'center');
 
     ctx.shadowBlur = 0;
     ctx.shadowColor = 'transparent';
@@ -3226,7 +3239,7 @@
 
     ctx.globalAlpha = reveal * 0.72;
     ctx.font = `700 10px ${SANS}`;
-    textSpaced('RUN COMPLETE', W / 2, 108, 3.2, 'center');
+    textSpaced(game.practice ? 'PRACTICE COMPLETE' : 'RUN COMPLETE', W / 2, 108, 3.2, 'center');
 
     ctx.globalAlpha = reveal;
     ctx.font = `800 63px ${SANS}`;
@@ -3239,7 +3252,7 @@
     const stats = [
       ['TIME', fmtTime(game.runTime)],
       ['DEATHS', String(game.deaths)],
-      ['BEST', game.best !== null ? fmtTime(game.best) : '—']
+      ['BEST', game.best !== null ? fmtTime(game.best) : '–']
     ];
     const xs = [W / 2 - 176, W / 2, W / 2 + 176];
     stats.forEach((s, i) => {
@@ -3339,12 +3352,10 @@
   /*  input                                                             */
   /* ------------------------------------------------------------------ */
   function beginAudio() {
-    Sound.init();
-    Sound.startMusic();
+    if (game.state !== 'paused') Sound.startMusic();
   }
 
   function primaryAction() {
-    Sound.init();
     if (game.state === 'title' || game.state === 'win') {
       startRun(0);
     } else if (game.state === 'paused') {
@@ -3354,7 +3365,7 @@
     }
   }
 
-  // The only way to start a run: click / tap the Play button.
+  // Play and replay share the keyboard path.
   startBtn.addEventListener('click', e => {
     e.preventDefault();
     e.stopPropagation();
@@ -3366,7 +3377,7 @@
   winBtn.addEventListener('click', e => {
     e.preventDefault();
     e.stopPropagation();
-    if (game.state === 'win') startRun(0);
+    if (game.state === 'win') primaryAction();
   });
   winBtn.addEventListener('pointerdown', e => e.stopPropagation());
 
@@ -3391,14 +3402,13 @@
   pauseBtn.addEventListener('click', e => {
     e.preventDefault();
     e.stopPropagation();
-    Sound.init();
-    if (game.state === 'play') setPaused(true);
-    else if (game.state === 'paused') setPaused(false);
+    if (e.detail) pauseBtn.blur();
+    togglePause();
   });
   pauseBtn.addEventListener('pointerdown', e => e.stopPropagation());
 
   function goToTitle() {
-    Sound.init();
+    setPaused(false);
     Sound.ui();
     game.state = 'title';
     game.titleT = 0;
@@ -3410,9 +3420,15 @@
 
   window.addEventListener('keydown', e => {
     const code = e.code;
+    const activate = code === 'Space' || code === 'Enter';
+    if (!e.repeat) beginAudio();
+    if (activate && e.target instanceof HTMLButtonElement) return;
     if (code === 'Space' || code.startsWith('Arrow')) e.preventDefault();
     if (e.repeat) return;
-    beginAudio();
+    if (activate && (game.state === 'title' || game.state === 'win')) {
+      primaryAction();
+      return;
+    }
 
     switch (code) {
       case 'ArrowLeft': case 'KeyA':
@@ -3463,7 +3479,8 @@
     }
   });
 
-  window.addEventListener('pointerdown', beginAudio, { once: false });
+  // Start on the first touch even when the button consumes the event.
+  window.addEventListener('pointerdown', beginAudio, { capture: true });
 
   canvas.addEventListener('pointerdown', e => {
     if (game.state === 'paused') {
@@ -3553,6 +3570,7 @@
     if (atTitle !== uiAtTitle || atWin !== uiAtWin || canPause !== uiCanPause) {
       uiAtTitle = atTitle;
       uiAtWin = atWin;
+      document.body.classList.toggle('inRun', !atTitle && !atWin);
       uiCanPause = canPause;
       startBtn.classList.toggle('shown', atTitle);
       winBtn.classList.toggle('shown', atWin);
