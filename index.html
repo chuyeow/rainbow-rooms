@@ -85,7 +85,13 @@
     50%{opacity:1; border-color:var(--start-fg,#f5f2ff)}
   }
   @media (prefers-reduced-motion: reduce){.uiBtn.pulse{animation:none;opacity:.92}}
-  #startBtn{left:50%;top:69%}
+  #modes{
+    position:absolute;top:69%;width:100%;translate:0 -50%;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  #modes .uiBtn{position:static;translate:none}
+  #afterBtn{background:#211635;color:#ffeb97;letter-spacing:1.7px}
+  #afterBtn::before{content:"✦";margin-right:8px}
   #victory{
     position:absolute;
     top:63%;width:100%;
@@ -96,7 +102,7 @@
   @container (max-width:760px){
     #victory{top:67%;flex-direction:row;justify-content:center;gap:8px}
     #victory .uiBtn{font-size:11px;letter-spacing:1.2px;padding:0 12px;min-height:44px}
-    #startBtn{padding:9px 22px}
+    #modes .uiBtn{padding:9px 16px;font-size:11px}
     #verLabel{font-size:8px;bottom:3px}
   }
   #quitBtn{
@@ -186,7 +192,10 @@
 <body>
 <div id="stage">
   <canvas id="game" width="960" height="540" aria-label="Rainbow Rooms platformer"></canvas>
-  <button id="startBtn" class="uiBtn pulse" type="button">Play</button>
+  <div id="modes">
+    <button id="startBtn" class="uiBtn pulse" type="button">Play</button>
+    <button id="afterBtn" class="uiBtn" type="button">Afterglow</button>
+  </div>
   <div id="victory">
     <button id="winBtn" class="uiBtn pulse" type="button">Try Again</button>
     <button id="menuBtn" class="uiBtn" type="button">Back to Main Menu</button>
@@ -575,14 +584,16 @@
     if (!Sound.muted && game.state !== 'paused') { Sound.init(); Sound.ui(); }
   }
 
-  function loadBest() {
+  const CLASSIC_BEST = 'mono-rooms.best.v3';
+  const GLOW_BEST = 'afterglow.best.v1';
+  function loadBest(key = CLASSIC_BEST) {
     try {
-      const v = parseFloat(localStorage.getItem('mono-rooms.best.v3'));
+      const v = parseFloat(localStorage.getItem(key));
       return Number.isFinite(v) && v > 0 ? v : null;
     } catch (e) { return null; }
   }
-  function saveBest(v) {
-    try { localStorage.setItem('mono-rooms.best.v3', String(v)); } catch (e) {}
+  function saveBest(key, v) {
+    try { localStorage.setItem(key, String(v)); } catch (e) {}
   }
 
   /* ------------------------------------------------------------------ */
@@ -590,6 +601,40 @@
   /* ------------------------------------------------------------------ */
   const floor = (x, w, top = 460) => ({ x, y: top, w, h: H - top + 80 });
   const block = (x, top, w, h) => ({ x, y: top, w, h });
+
+  const AFTERGLOW = [
+    {
+      name: 'Turn Back', hue: 243, spawn: { x: 150, foot: 460 },
+      solids: [floor(0, 960), block(0, 250, 344, 24)],
+      spikes: [{ x: 380, w: 100, base: 460 }], exit: { x: 158, base: 250 },
+      hint: 'JUMP RIGHT OVER THE SPIKES', nextHint: 'WALK BACK UP YOUR LIGHT · JUMP LEFT'
+    },
+    {
+      name: 'Second Wind', hue: 271, spawn: { x: 100, foot: 460 },
+      solids: [floor(0, 960), block(470, 255, 490, 24)],
+      spikes: [{ x: 300, w: 92, base: 460 }], exit: { x: 664, base: 255 },
+      hint: 'DRAW A BRIDGE WITH A LONG JUMP', nextHint: 'FROM THE CREST · JUMP RIGHT'
+    },
+    {
+      name: 'Stardrop', hue: 205, spawn: { x: 120, foot: 460 },
+      solids: [floor(0, 960)], spikes: [{ x: 422, w: 98, base: 460 }],
+      drop: 491, plate: 700, exit: { x: 866, base: 460 },
+      hint: 'CATCH THE STAR ON THE RIGHT SLOPE'
+    },
+    {
+      name: 'Backspin', hue: 315, spawn: { x: 816, foot: 460 },
+      solids: [floor(0, 960)], spikes: [{ x: 440, w: 98, base: 460 }],
+      drop: 469, plate: 260, exit: { x: 46, base: 460 },
+      hint: 'SEND THE STAR LEFT'
+    },
+    {
+      name: 'Daybreak', hue: 24, spawn: { x: 110, foot: 460 },
+      solids: [floor(0, 960), block(590, 255, 370, 24)],
+      spikes: [{ x: 435, w: 98, base: 460 }], drop: 503, plate: 704,
+      exit: { x: 788, base: 255 }, hint: 'LIGHT THE SWITCH · THEN CLIMB',
+      nextHint: 'JUMP RIGHT FROM THE CREST'
+    }
+  ];
 
   const ROOMS = [
     {
@@ -2227,6 +2272,8 @@
     winT: 0,
     newBest: false,
     practice: false,
+    rooms: ROOMS,
+    afterBest: loadBest(GLOW_BEST),
     best: loadBest()
   };
 
@@ -2321,13 +2368,20 @@
   }
 
   function loadRoom(i) {
-    const def = ROOMS[i];
-    const pal = makePalette(def.hue, def.mode);
+    const def = game.rooms[i];
+    const pal = makePalette(def.hue, def.mode || 'deep');
+    if (game.rooms === AFTERGLOW) Object.assign(pal, {
+      solid: '#14132c', solidTop: '#ac9ddf', solidEdge: '#090c23',
+      hazard: '#ff657f', hazardEdge: '#ffb7bb', player: '#fff9df',
+      playerOutline: '#1a1031', doorOuter: '#ffe59d', doorInner: '#281e4b',
+      doorGlow: 'rgba(255,190,96,.45)'
+    });
     game.roomIndex = i;
     game.def = def;
     game.pal = pal;
     game.level = buildLevel(def);
-    game.backdrop = makeBackdrop(pal, def.hue * 131 + i * 977, def);
+    game.backdrop = game.rooms === AFTERGLOW
+      ? nightSky(def.hue, i) : makeBackdrop(pal, def.hue * 131 + i * 977, def);
     game.floaters = makeFloaters(def.hue * 17 + i * 53);
     game.roomT = 0;
     game.enterT = 0;
@@ -2343,6 +2397,10 @@
 
   function resetPlayer() {
     const s = game.def.spawn;
+    if (game.rooms === AFTERGLOW) {
+      game.level.glow = { path: [], drawing: null, ball: null, lit: !game.def.drop };
+      game.level.exit.trigger.w = game.level.exit.w;
+    }
     game.player = {
       x: s.x, y: s.foot - 32, w: 24, h: 32,
       vx: 0, vy: 0,
@@ -2355,7 +2413,9 @@
   /* ------------------------------------------------------------------ */
   /*  flow                                                              */
   /* ------------------------------------------------------------------ */
-  function startRun(startIndex = 0) {
+  function startRun(startIndex = 0, rooms = game.rooms) {
+    game.rooms = rooms;
+    game.best = loadBest(rooms === AFTERGLOW ? GLOW_BEST : CLASSIC_BEST);
     Sound.init();
     game.practice = startIndex !== 0 || qs.has('debug');
     game.runTime = 0;
@@ -2411,7 +2471,7 @@
 
   function completeRoom() {
     if (game.state !== 'play') return;
-    const last = game.roomIndex === ROOMS.length - 1;
+    const last = game.roomIndex === game.rooms.length - 1;
     const pal = game.pal;
     burst(game.level.exit.x + game.level.exit.w / 2,
       game.level.exit.y + game.level.exit.h * 0.55, 24,
@@ -2430,7 +2490,7 @@
     game.newBest = !game.practice && (game.best === null || game.runTime < game.best);
     if (game.newBest) {
       game.best = game.runTime;
-      saveBest(game.runTime);
+      saveBest(game.rooms === AFTERGLOW ? GLOW_BEST : CLASSIC_BEST, game.runTime);
     }
     const pal = game.pal;
     for (let i = 0; i < 70; i++) {
@@ -2563,6 +2623,221 @@
   /* ------------------------------------------------------------------ */
   /*  player update                                                     */
   /* ------------------------------------------------------------------ */
+  // A jump is sampled at the same 120 Hz as player movement. Interpolate
+  // between samples so both the player and the star roll on the drawn line.
+  function surfaceAt(path, x) {
+    let surface = null;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i];
+      if (a.x === b.x || x < Math.min(a.x, b.x) || x > Math.max(a.x, b.x)) continue;
+      const slope = (b.y - a.y) / (b.x - a.x);
+      const y = a.y + (x - a.x) * slope;
+      if (!surface || y < surface.y) surface = { y, slope };
+    }
+    return surface;
+  }
+
+  function fallingStar(x) {
+    return { x, y: 155, vx: 0, vy: 0, rolling: false };
+  }
+
+  function rollStar(ball, path, def, dt) {
+    const surface = surfaceAt(path, ball.x);
+    let { x, y, vx, vy } = ball;
+    vy += 900 * dt;
+    const rolling = surface && (ball.rolling || (y <= surface.y && y + vy * dt >= surface.y));
+    if (rolling) {
+      y = surface.y;
+      vy = 0;
+      const slope = surface.slope;
+      vx = clamp(vx + 1050 * slope / (1 + slope * slope) * dt, -290, 290);
+    } else {
+      y = Math.min(460, y + vy * dt);
+    }
+    x += vx * dt;
+    if (y >= 455 && Math.abs(x - def.plate) < 22) return { lit: true };
+    const missed = x < 0 || x > W || (y >= 460 && !vx) ||
+      def.spikes.some(s => x > s.x && x < s.x + s.w && y >= s.base - 20);
+    return missed ? fallingStar(def.drop) : { x, y, vx, vy, rolling: !!rolling };
+  }
+
+  function advanceGlow(glow, p, oldFeet, wasGround, dt) {
+    const x = p.x + p.w / 2;
+    const surface = surfaceAt(glow.path, x);
+    if (surface && p.vy >= 0) {
+      // Walk up or down a slope, but only land on it from above in flight.
+      const walk = wasGround && !glow.drawing && Math.abs(oldFeet - surface.y) < 12;
+      const land = oldFeet <= surface.y && p.y + p.h >= surface.y;
+      if (walk || land) {
+        p.y = surface.y - p.h;
+        p.vy = 0;
+        p.onGround = true;
+      }
+    }
+    if (glow.drawing) {
+      glow.drawing.push({ x, y: p.y + p.h });
+      if (p.onGround) {
+        glow.path = glow.drawing;
+        glow.drawing = null;
+        if (!glow.lit) glow.ball = fallingStar(game.def.drop);
+      }
+    }
+    if (!glow.ball) return;
+    const next = rollStar(glow.ball, glow.path, game.def, dt);
+    if (next.lit) {
+      glow.lit = true;
+      glow.ball = null;
+      burst(game.def.plate, 450, 22, ['#fff8b0', '#ffb73b', '#fff'], { speed: 150 });
+      Sound.key();
+    } else {
+      glow.ball = next;
+    }
+  }
+
+  function nightSky(hue, index) {
+    const canvas = document.createElement('canvas');
+    canvas.width = W * 2;
+    canvas.height = H * 2;
+    const g = canvas.getContext('2d');
+    g.scale(2, 2);
+    const random = mulberry32(900 + index);
+    const sky = g.createLinearGradient(0, 0, 0, 465);
+    sky.addColorStop(0, '#0a0d29');
+    sky.addColorStop(.44, hsl(hue, 46, 30));
+    sky.addColorStop(.82, hsl(hue + 28, 62, 59));
+    sky.addColorStop(1, '#ffbd86');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 165; i++) {
+      const x = random() * W, y = 76 + random() * 285;
+      g.fillStyle = 'rgba(255,251,216,' + (.2 + .65 * random()) + ')';
+      if (i % 13 === 0) {
+        g.fillRect(x - 3, y, 7, 1);
+        g.fillRect(x, y - 4, 1, 9);
+      } else {
+        const size = .6 + random() * 1.45;
+        g.fillRect(x, y, size, size);
+      }
+    }
+    const mx = index % 2 ? 176 : 775, my = 145;
+    const halo = g.createRadialGradient(mx, my, 22, mx, my, 127);
+    halo.addColorStop(0, '#ffe2a33d');
+    halo.addColorStop(1, '#ffe2a300');
+    g.fillStyle = halo;
+    g.fillRect(mx - 130, my - 130, 260, 260);
+    g.save();
+    g.beginPath();
+    g.arc(mx, my, 35, 0, TAU);
+    g.clip();
+    if (index < 4) {
+      g.moveTo(mx + 48 + index * 9, my - 10);
+      g.arc(mx + 14 + index * 9, my - 10, 34, 0, TAU);
+    }
+    g.fillStyle = '#fff1c0';
+    g.fill('evenodd');
+    g.restore();
+    for (let layer = 0; layer < 3; layer++) {
+      const base = 371 + layer * 51;
+      g.fillStyle = hsl(239 + index * 6, 39, 26 - layer * 6, .77);
+      g.beginPath();
+      g.moveTo(0, H);
+      for (let x = 0; x <= W + 42; x += 42) {
+        const y = base - 38 * Math.cos(x / 119 + layer * 4) - random() * 38;
+        g.lineTo(x, y);
+      }
+      g.lineTo(W, H);
+      g.fill();
+    }
+    return canvas;
+  }
+
+  function drawGlow(glow) {
+    const def = game.def;
+    ctx.save();
+    if (def.drop) {
+      const x = def.drop, target = def.plate;
+      ctx.strokeStyle = '#ffde8877';
+      if (!glow.lit) {
+        ctx.setLineDash([2, 8]);
+        ctx.beginPath(); ctx.moveTo(x, 161); ctx.lineTo(x, 422); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffe6a2';
+      ctx.beginPath(); ctx.arc(x, 146, 17, 0, TAU); ctx.stroke();
+      ctx.fillStyle = glow.lit ? '#80ffcb' : '#ffbd4b';
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowBlur = 13;
+      roundRectPath(target - 28, glow.lit ? 456 : 451, 56, glow.lit ? 4 : 9, 4);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    for (const path of [glow.path, glow.drawing]) {
+      if (!path?.length) continue;
+      const solid = path === glow.path;
+      ctx.beginPath();
+      for (const point of path) ctx.lineTo(point.x, point.y);
+      ctx.setLineDash(solid ? [] : [3, 7]);
+      ctx.lineWidth = solid ? 7 : 3;
+      ctx.shadowColor = '#9dffff';
+      ctx.shadowBlur = 14;
+      const band = ctx.createLinearGradient(0, 305, 0, 460);
+      band.addColorStop(0, '#fff39b');
+      band.addColorStop(.5, '#64fff1');
+      band.addColorStop(1, '#ff8bd3');
+      ctx.strokeStyle = band;
+      ctx.stroke();
+      if (solid) {
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+      }
+    }
+    if (glow.path.length) {
+      ctx.fillStyle = '#fffad8';
+      for (let i = 0; i < glow.path.length; i += 7) {
+        const point = glow.path[i];
+        const phase = (game.roomT * .8 + i * .13) % 1;
+        ctx.globalAlpha = Math.sin(Math.PI * phase);
+        ctx.beginPath();
+        ctx.arc(point.x, point.y - 6 - 19 * phase, 1.8, 0, TAU);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (def.drop) {
+      const ball = glow.ball;
+      const x = ball ? ball.x : glow.lit ? def.plate : def.drop;
+      const y = ball ? ball.y - 10 : glow.lit ? 446 : 146;
+      ctx.translate(x, y);
+      ctx.rotate(x / 10);
+      ctx.shadowColor = '#ffb337';
+      ctx.shadowBlur = 15;
+      ctx.fillStyle = '#ffb329';
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fffbe0';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 ? 3 : 9;
+        ctx.lineTo(Math.cos(i * TAU / 8) * r, Math.sin(i * TAU / 8) * r);
+      }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawLock(d) {
+    ctx.save();
+    ctx.translate(d.x + d.w / 2, d.y + 35);
+    ctx.strokeStyle = ctx.fillStyle = '#ffcf66';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, -4, 6, Math.PI, TAU); ctx.stroke();
+    roundRectPath(-9, -5, 18, 15, 3);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function updateMovers(dt) {
     const lvl = game.level;
     for (const m of lvl.movers) {
@@ -2612,6 +2887,8 @@
     if (input.queue) { p.buffer = BUFFER; input.queue = false; }
     else p.buffer = Math.max(0, p.buffer - dt);
 
+    const glow = lvl.glow;
+    const oldFeet = p.y + p.h;
     updateMovers(dt);
 
     // ride with a moving platform
@@ -2640,6 +2917,7 @@
       p.coyote = 0;
       p.onGround = false;
       p.ride = null;
+      if (glow) glow.drawing = [{ x: p.x + p.w / 2, y: oldFeet }];
       jumpFX();
     }
 
@@ -2689,6 +2967,8 @@
         if (impact > 400 && !wasGround) landFX(impact);
       }
     }
+
+    if (glow) advanceGlow(glow, p, oldFeet, wasGround, dt);
 
     // ground bookkeeping + ride detection
     if (p.onGround) {
@@ -2745,7 +3025,7 @@
       if (aabb(hit, sp.hit)) { die(); return; }
     }
     if (p.y > H + 90) { die(); return; }
-    if (aabb(hit, lvl.exit.trigger)) completeRoom();
+    if ((!glow || glow.lit) && aabb(hit, lvl.exit.trigger)) completeRoom();
   }
 
   // Hidden trap spikes: reveal when the player gets close, stay shown while
@@ -3018,9 +3298,10 @@
   function drawRoomWorld() {
     const pal = game.pal, lvl = game.level;
     ctx.drawImage(game.backdrop, 0, 0, W, H);
-    drawAmbient(game.floaters, pal, game.roomT);
+    if (lvl.glow) drawGlow(lvl.glow);
+    else drawAmbient(game.floaters, pal, game.roomT);
 
-    drawDoorGlow(lvl.exit, pal);
+    if (!lvl.glow || lvl.glow.lit) drawDoorGlow(lvl.exit, pal);
 
     for (const s of lvl.solids) drawSolid(s, pal, false);
     for (const m of lvl.movers) drawSolid(m, pal, true);
@@ -3044,6 +3325,7 @@
     }
     for (const k of lvl.keys) if (!k.collected) drawKey(k, pal);
     drawDoor(lvl.exit, pal);
+    if (lvl.glow && !lvl.glow.lit) drawLock(lvl.exit);
     drawPlayer(pal);
     drawParticles();
   }
@@ -3055,11 +3337,10 @@
     const pal = game.pal, def = game.def;
     ctx.save();
 
-    // The playing background is light mint, so the HUD is black with a soft
-    // white halo to keep it readable everywhere.
-    const INK = '#0b0f0d';
+    // Use light ink against the night sky.
+    const INK = game.level.glow ? '#fff7e8' : '#0b0f0d';
     ctx.shadowColor = 'rgba(255,255,255,0.65)';
-    ctx.shadowBlur = 5;
+    ctx.shadowBlur = game.level.glow ? 0 : 5;
     ctx.shadowOffsetY = 0;
 
     // room number
@@ -3071,14 +3352,14 @@
     ctx.globalAlpha = 0.62;
     ctx.font = `500 12px ${MONO}`;
     const numW = ctx.measureText('00').width;
-    ctx.fillText('/ ' + pad2(ROOMS.length), 32 + numW + 7, 35);
+    ctx.fillText('/ ' + pad2(game.rooms.length), 32 + numW + 7, 35);
 
     ctx.globalAlpha = 0.78;
     ctx.font = `600 10px ${SANS}`;
     textSpaced(def.name.toUpperCase(), 32, 55, 2.2, 'left');
 
     // progress ticks
-    const n = ROOMS.length;
+    const n = game.rooms.length;
     const tw = 7, gap = 6;
     const total = n * tw + (n - 1) * gap;
     const x0 = W / 2 - total / 2;
@@ -3114,8 +3395,18 @@
 
   function drawHint() {
     const pal = game.pal, def = game.def;
-    // Only the opening rooms coach the controls; from room 4 on, the level
-    // itself is the instruction.
+    // Afterglow keeps the puzzle clue visible. Classic fades its first three hints.
+    const glow = game.level.glow;
+    if (glow) {
+      const active = glow.lit && glow.path.length && (def.drop || glow.path.some(point => point.y < 385));
+      const hint = active ? def.nextHint || 'SWITCH LIT · REACH THE DOOR' : def.hint;
+      ctx.save();
+      ctx.font = (TOUCH ? '700 23px ' : '700 17px ') + SANS;
+      ctx.fillStyle = '#fff1ca';
+      textSpaced(hint, W / 2, H - 38, 1.6, 'center');
+      ctx.restore();
+      return;
+    }
     if (game.roomIndex > 2) return;
     const t = game.enterT;
     const a = clamp(Math.min(t / 0.45, (6.2 - t) / 0.8), 0, 1) * 0.55;
@@ -3191,12 +3482,14 @@
     // How many rooms there are, in black, between the title and the PLAY button.
     ctx.globalAlpha = 1;
     ctx.font = `700 13px ${SANS}`;
-    textSpaced(ROOMS.length + ' ROOMS', W / 2, 280, 3.2, 'center');
+    textSpaced(ROOMS.length + ' CLASSIC ROOMS  ·  ' + AFTERGLOW.length + ' AFTERGLOW ROOMS', W / 2, 280, 3.2, 'center');
 
-    if (game.best !== null) {
-      ctx.globalAlpha = 1;
-      ctx.font = `700 11px ${MONO}`;
-      textSpaced('BEST  ' + fmtTime(game.best), W / 2, 308, 1.6, 'center');
+    const scores = [];
+    if (game.best !== null) scores.push('CLASSIC  ' + fmtTime(game.best));
+    if (game.afterBest !== null) scores.push('AFTERGLOW  ' + fmtTime(game.afterBest));
+    if (scores.length) {
+      ctx.font = `700 12px ${MONO}`;
+      textSpaced(scores.join('   ·   '), W / 2, 308, 1.6, 'center');
     }
 
     ctx.globalAlpha = 1;
@@ -3247,7 +3540,7 @@
 
     ctx.globalAlpha = reveal * 0.75;
     ctx.font = `600 12px ${SANS}`;
-    textSpaced('ONE COLOUR EACH · ONE HUE EVERY FIVE ROOMS', W / 2, 216, 1.8, 'center');
+    textSpaced(game.rooms === AFTERGLOW ? 'AFTERGLOW · FIVE ROOMS' : 'ONE COLOUR EACH · ONE HUE EVERY FIVE ROOMS', W / 2, 216, 1.8, 'center');
 
     const stats = [
       ['TIME', fmtTime(game.runTime)],
@@ -3365,6 +3658,11 @@
     }
   }
 
+  const afterBtn = document.getElementById('afterBtn');
+  afterBtn.addEventListener('click', () => {
+    if (game.state === 'title') startRun(0, AFTERGLOW);
+  });
+
   // Play and replay share the keyboard path.
   startBtn.addEventListener('click', e => {
     e.preventDefault();
@@ -3411,6 +3709,9 @@
     setPaused(false);
     Sound.ui();
     game.state = 'title';
+    game.rooms = ROOMS;
+    game.best = loadBest();
+    game.afterBest = loadBest(GLOW_BEST);
     game.titleT = 0;
     game.transition = null;
     game.reveal = 1;
@@ -3556,7 +3857,7 @@
       document.body.classList.toggle('playing', playingNow);
     }
 
-    // Buttons are the only way through the game's screens, so each is shown
+    // Keep the controls in sync with the current screen. Each is shown
     // exactly when it applies:
     //   title   -> Play
     //   play    -> pause control (top right)
@@ -3573,6 +3874,7 @@
       document.body.classList.toggle('inRun', !atTitle && !atWin);
       uiCanPause = canPause;
       startBtn.classList.toggle('shown', atTitle);
+      afterBtn.classList.toggle('shown', atTitle);
       winBtn.classList.toggle('shown', atWin);
       menuBtn.classList.toggle('shown', atWin);
       pauseBtn.classList.toggle('shown', canPause);
@@ -3588,9 +3890,10 @@
 
   const qs = new URLSearchParams(location.search);
   const startParam = qs.get('room');
-  if (startParam !== null) {
-    const n = clamp(parseInt(startParam, 10) || 0, 0, ROOMS.length - 1);
-    startRun(n);
+  const chapter = qs.get('chapter') === 'afterglow' ? AFTERGLOW : ROOMS;
+  if (startParam !== null || chapter === AFTERGLOW) {
+    const n = clamp(parseInt(startParam, 10) || 0, 0, chapter.length - 1);
+    startRun(n, chapter);
   }
 
   if (qs.has('debug')) {

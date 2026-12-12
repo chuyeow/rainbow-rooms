@@ -1,12 +1,8 @@
 # Rainbow Rooms
 
-A tiny platformer built around one rule: **every room is one colour.**
+A single-screen platformer with two ways to play. **Play** starts 45 classic rooms in nine colour chapters. **Afterglow** starts five night rooms where your last jump becomes a bridge.
 
-Forty-five short, single-screen rooms, arranged in colour chapters of five: red, orange, yellow, green, blue, purple, pink, brown and grey. The difficulty climbs every room — wider gaps, narrower platforms, faster rides, more spikes — ending with a hidden spike trap, ceiling-hung spikes, a high-jump pillar and a pink finale.
-
-No build step, no dependencies, no image or audio assets — everything lives in `index.html`.
-
-Play it online: **https://roboash.github.io/rainbow-rooms/**
+Open `index.html` to play either mode. Everything runs in the browser without a build step or downloaded assets. The [original online game](https://roboash.github.io/rainbow-rooms/) is maintained separately.
 
 ## Run it
 
@@ -34,7 +30,21 @@ Best played in a desktop browser. On a phone or tablet, landscape orientation gi
 
 On touchscreens the controls sit below the room. Hold `←` or `→` to move and tap or hold `↑` to jump.
 
-## Colour chapters
+## Afterglow
+
+Choose **Afterglow** on the title screen or [start the chapter directly](./index.html?chapter=afterglow). Make a running jump. When you land, walk back up your glowing trail. Your next landing replaces it.
+
+| Room | Puzzle |
+| --- | --- |
+| Turn Back | Jump right, walk back up the arc and leap left to the door. |
+| Second Wind | Turn at the crest and jump to the higher ledge. |
+| Stardrop | Catch the falling star on the right slope and roll it onto the switch. |
+| Backspin | Shift your takeoff so the star rolls left. |
+| Daybreak | Light the switch and climb the same arc to reach the door. |
+
+A missed star drops again. Change its direction by moving the peak of your jump to the other side of the dotted line. The star rings a chime when it unlocks the door. Classic and Afterglow keep separate best times.
+
+## Classic colour chapters
 
 Rooms are coloured in blocks of five:
 
@@ -277,9 +287,11 @@ The in-room HUD (room number, room name, progress ticks, timer and death count) 
 - Tiny WebAudio synth for jumps, landings, deaths, doors and the victory jingle.
 - **Lo-fi background music**: a ~104 second loop (74 BPM) synthesised live in the browser — a ii-V-I-vi progression with a soft electric-piano comp, upright bass, brushed drums, swung hats and a sparse pentatonic melody. It plays continuously on every screen and loops seamlessly. No audio file is loaded.
 - Music starts on the first tap, click or key press. Pausing freezes the music until you resume, restart or quit to the menu. `M` mutes both music and sound effects.
-- Mute and best time live in `localStorage`. Only full runs starting in Dawn with debug mode off can set a best time. Skipping ahead starts a practice run.
+- Mute and best time live in `localStorage`. Only full runs from the first room of each mode with debug mode off can set a best time. Skipping ahead starts a practice run.
 
 ## Dev shortcuts
+
+Use `?chapter=afterglow&room=2` to practise Stardrop.
 
 - `?room=11` — boot straight into a room (0–44, zero-based).
 - `?debug=1` — expose `window.__MONO` with the game state, input, teleport and room/transition helpers.
@@ -295,5 +307,6 @@ With the local server running on port 8000 and Playwright CLI installed, run the
 ```bash
 playwright-cli open http://127.0.0.1:8000/
 playwright-cli run-code --filename tests/game.js
+playwright-cli run-code --filename tests/afterglow.js
 playwright-cli close
 ```
