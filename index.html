@@ -90,7 +90,7 @@
   #stage.menu{width:100%;height:var(--screen);container-type:size}
   #stage.menu #game{position:absolute;inset:0}
   #modes{
-    --card:min(29cqw,51cqh,410px);
+    --card:min(22cqw,51cqh,400px);
     position:absolute;inset:0;align-content:center;justify-items:center;
     color:#251932;font-family:"Avenir Next",Trebuchet MS,sans-serif;
     text-align:center;
@@ -139,12 +139,22 @@
   }
   .modeStats span{background:#291837;color:white;padding:.26em .58em;border-radius:.5em}
   .modeStats span:empty{display:none}
+  .modeStats .best:not(:empty)::before{content:"Best "}
+  @container (width < 740px) and (aspect-ratio >= 1/1){
+    .mode .modeStats{left:.4em;right:.4em;gap:3px;font-size:clamp(9px,1.5cqw,10px);letter-spacing:0}
+    .modeStats span{padding:.21em .35em;white-space:nowrap}
+    .modeStats .best:not(:empty)::before{content:none}
+    .modeInfo strong{font-size:clamp(12px,2cqw,15px)}
+  }
   #afterBtn{background:#251b43;color:#fff7db}
   #afterBtn .modeStats span,#afterBtn .modeInfo::after{background:#ffeba8;color:#251b43}
   #afterBtn .modeInfo::before{border-left-color:#251b43}
   #encoreBtn{background:#4a153d;color:#fff2d8}
   #encoreBtn .modeStats span,#encoreBtn .modeInfo::after{background:#92ffed;color:#36112c}
   #encoreBtn .modeInfo::before{border-left-color:#36112c}
+  #orbitBtn{background:#0d2452;color:#e9faff}
+  #orbitBtn .modeStats span,#orbitBtn .modeInfo::after{background:#a7dcff;color:#101c49}
+  #orbitBtn .modeInfo::before{border-left-color:#101c49}
   .mode:focus-visible{outline:.2em solid white;outline-offset:.24em}
   @media (hover:hover){.mode:hover{transform:translateY(-.18em)}}
   .mode:active{transform:translateY(.2em);box-shadow:0 .12em #291837}
@@ -160,7 +170,7 @@
     .menuKeys{margin-top:calc(var(--card) * .085);max-width:92%}
   }
   @container (height < 480px) and (aspect-ratio >= 1/1){
-    #modes{--card:min(29cqw,56cqh);padding-top:24px}
+    #modes{--card:min(22cqw,56cqh);padding-top:24px}
     #modes h1{font-size:min(8cqw,9cqh)}
     #modePrompt{margin:2.5cqh 0}
     .menuKeys{margin-top:4.5cqh}
@@ -291,13 +301,16 @@
   #transport kbd{font:inherit;margin-right:.6em;opacity:.72}
   .touch #transport kbd{display:none}
   #echoCount{margin-left:.5em;font-variant-numeric:tabular-nums}
-  @container (height < 685px) and (aspect-ratio < 1/1){
-    #modes{--card:min(84cqw,37cqh);padding-top:36px}
+  @container (aspect-ratio < 1/1){
+    #modes{--card:min(71cqw,30cqh,330px);padding-top:36px}
     .mode svg{width:43%;height:100%;position:absolute;object-fit:cover}
-    .mode{display:flex;align-items:stretch;width:min(90cqw,390px);min-height:20cqh}
-    .modeInfo{margin-left:43%;width:57%;padding-top:2.8em}
-    .modeStats{left:46%;right:.6em}
+    .mode{display:flex;align-items:stretch;width:min(90cqw,480px);min-height:min(15cqh,144px)}
+    .modeInfo{margin-left:43%;width:57%;padding:.5em .7em;padding-top:2.35em;align-content:center}
+    .modeStats{left:46%;right:.6em;top:.55em}
     #modes h1{font-size:min(9cqw,6cqh)}
+    .modeInfo strong{font-size:clamp(16px,4.7cqw,26px)}
+    .modeInfo small{font-size:clamp(11px,3cqw,14px)}
+    .modeChoices{gap:1.7cqh}
   }
   @media (max-width:480px){
     #transport button{padding:0 10px}
@@ -396,8 +409,32 @@
         <span class="modeStats" id="encoreStats"><span class="roomCount"></span><span class="best"></span></span>
         <span class="modeInfo"><strong id="encoreName">Encore</strong><small id="encoreDesc">Team up with past selves.</small></span>
       </button>
+      <button id="orbitBtn" class="mode" type="button" aria-labelledby="orbitName" aria-describedby="orbitStats orbitDesc">
+        <svg aria-hidden="true" viewBox="0 -24 400 202" fill="none">
+          <defs>
+            <linearGradient id="cosmos" x2="0" y2="1">
+              <stop stop-color="#070c2a"/><stop offset="1" stop-color="#314e95"/>
+            </linearGradient>
+            <radialGradient id="ocean" cx=".25" cy=".16" r=".82">
+              <stop stop-color="#89ffdc"/><stop offset=".55" stop-color="#159fc8"/><stop offset="1" stop-color="#19326f"/>
+            </radialGradient>
+          </defs>
+          <path fill="url(#cosmos)" d="M0-24h400v202H0z"/>
+          <path stroke="#b1edff" stroke-width="3" stroke-linecap="round" d="M89 60v0M166 20v0M284 68v0M335 18v0M64 108v0M19 42v0M369 109v0M240 149v0M206 126v0"/>
+          <ellipse cx="314" cy="117" rx="77" ry="13" transform="rotate(-23 314 117)" stroke="#cbaaff" stroke-width="5"/>
+          <circle cx="314" cy="117" r="44" fill="#9652d7" stroke="#efbeff" stroke-width="3"/>
+          <path stroke="#e6acf6" stroke-width="6" d="M274 114q36 0 73-28M284 141q46-4 73-33"/>
+          <circle cx="81" cy="200" r="91" fill="url(#ocean)" stroke="#b1ffe9" stroke-width="4"/>
+          <path fill="#397ca7" d="M12 158q16 12 36-2t22 19H8zm80-37q47 3 56 32-18 10-38-2z"/>
+          <path stroke="#fff7c2" stroke-width="4" stroke-dasharray="3 9" d="M110 107q36-69 113-55"/>
+          <use href="#buddy" transform="translate(202 78) rotate(32)" fill="#fffee1"/>
+          <path fill="#ffd56e" d="M261 33l6 14 16 3-12 10 3 16-13-8-14 8 3-16-12-10 16-3z"/>
+        </svg>
+        <span class="modeStats" id="orbitStats"><span class="roomCount"></span><span class="best"></span></span>
+        <span class="modeInfo"><strong id="orbitName">Orbit</strong><small id="orbitDesc">Jump between planets.</small></span>
+      </button>
     </div>
-    <p class="menuKeys desktopKeys">← → Choose &nbsp; · &nbsp; Enter / Space Play &nbsp; · &nbsp; A D Move &nbsp; · &nbsp; W Jump &nbsp; · &nbsp; R Restart &nbsp; · &nbsp; M Mute</p>
+    <p class="menuKeys desktopKeys">← → Choose &nbsp; · &nbsp; Enter / Space Play &nbsp; · &nbsp; A D Move &nbsp; · &nbsp; W Jump &nbsp; · &nbsp; R Restart / Save echo &nbsp; · &nbsp; M Mute</p>
     <p class="menuKeys touchKeys">Tap a card to play</p>
   </div>
   <div id="victory">
@@ -795,6 +832,7 @@
   }
 
   const CLASSIC_BEST = 'mono-rooms.best.v3';
+  const ORBIT_BEST = 'orbit.best.v1';
   const ENCORE_BEST = 'encore.best.v1';
   const GLOW_BEST = 'afterglow.best.v2';
   function loadBest(key = CLASSIC_BEST) {
@@ -1007,6 +1045,183 @@
       hint: 'WAIT ON THE BRIDGE · RECORD A JUMP · RIDE IT UP'
     }
   ];
+
+  // Bearings are clockwise from the top of each world.
+  const rad = degrees => degrees * Math.PI / 180;
+  const world = (x, y, r, hue, reefs = []) => ({ x, y, r, hue, reefs });
+  const ORBIT = [
+    {
+      name: 'First Light', hue: 224, spawn: 0,
+      worlds: [world(266, 279, 114, 169), world(680, 279, 100, 273)],
+      stars: [[0, 55], [1, 180]], door: [1, 0],
+      hint: 'WALK TO THE RIGHT RIM · STOP · JUMP TO THE NEXT PLANET'
+    },
+    {
+      name: 'Skyhook', hue: 265, spawn: 0,
+      worlds: [world(160, 343, 81, 213), world(470, 188, 73, 34), world(798, 342, 86, 164)],
+      stars: [[1, 0], [2, 260]], door: [2, 90],
+      hint: 'LAND ON THE SMALL MOON · GO OVER THE TOP'
+    },
+    {
+      name: 'Red Tide', hue: 185, spawn: 180,
+      worlds: [world(168, 230, 88, 279, [[143, 20]]), world(472, 350, 84, 174, [[185, 38]]),
+        world(799, 214, 90, 31, [[302, 24]])],
+      stars: [[0, 47], [1, 355], [2, 145]], door: [2, 22],
+      hint: 'RED REEFS ARE SHARP · TRY THE OTHER SIDE'
+    },
+    {
+      name: 'Homecoming', hue: 340, spawn: 0,
+      worlds: [world(476, 340, 95, 196), world(159, 210, 75, 348), world(799, 210, 79, 256)],
+      stars: [[1, 318], [2, 48]], door: [0, 180],
+      hint: 'COLLECT BOTH OUTER STARS · COME HOME'
+    },
+    {
+      name: 'Gravity Well', hue: 252, spawn: 340,
+      worlds: [world(174, 273, 90, 36), world(786, 273, 90, 182)],
+      wells: [{ x: 480, y: 273, r: 33 }],
+      stars: [[0, 28], [1, 120]], door: [1, 0],
+      hint: 'SKIM THE DARK CENTRE · LET GRAVITY BEND YOUR FLIGHT'
+    },
+    {
+      name: 'Pinwheel', hue: 210, spawn: 270,
+      worlds: [world(156, 304, 81, 180), world(406, 160, 62, 323, [[178, 25]]),
+        world(559, 376, 72, 38, [[22, 22]]), world(810, 220, 82, 220)],
+      stars: [[1, 340], [2, 155], [3, 269]], door: [3, 77],
+      hint: 'TRY A ZIGZAG · TURN BEFORE THE REEFS'
+    },
+    {
+      name: 'Dark Matter', hue: 285, spawn: 0,
+      worlds: [world(156, 350, 75, 159, [[173, 28]]), world(480, 167, 62, 260),
+        world(805, 348, 78, 332)],
+      wells: [{ x: 479, y: 370, r: 34 }],
+      stars: [[1, 334], [2, 88]], door: [0, 260],
+      hint: 'THE HIGH MOON IS SAFE · THE LOW ROUTE IS FASTER'
+    },
+    {
+      name: 'Grand Tour', hue: 233, spawn: 15,
+      worlds: [world(133, 326, 74, 195), world(349, 155, 60, 41, [[126, 28]]),
+        world(620, 155, 60, 291, [[228, 28]]), world(826, 325, 74, 169),
+        world(480, 406, 58, 336, [[0, 40]])],
+      wells: [{ x: 480, y: 265, r: 24 }],
+      stars: [[1, 337], [2, 20], [3, 105], [4, 180]], door: [0, 276],
+      hint: 'SWEEP THE OUTER WORLDS · RETURN BELOW THE WELL'
+    }
+  ];
+
+  function radial(body, angle, height) {
+    const d = body.r + height;
+    return { x: body.x + Math.sin(angle) * d, y: body.y - Math.cos(angle) * d };
+  }
+
+  function orbitStart(def) {
+    const angle = rad(def.spawn);
+    return { ...radial(def.worlds[0], angle, 16), angle, planet: 0, speed: 0,
+      vx: 0, vy: 0, mask: 0, facing: 1, steer: angle };
+  }
+
+  function orbitStars(def) {
+    return def.stars.map(([index, degrees]) => radial(def.worlds[index], rad(degrees), 27));
+  }
+
+  // Motion and contacts use the actor's centre. Keep the full vector sum
+  // in free flight so a close pass can change both heading and speed.
+  function orbitStep(def, stars, before, dir, jump, dt) {
+    const p = { ...before };
+    if (dir) p.facing = dir;
+    if (p.planet >= 0) {
+      const body = def.worlds[p.planet];
+      const accel = (dir ? 1750 : 2540) * dt;
+      p.speed += clamp(dir * 186 - p.speed, -accel, accel);
+      p.angle += p.speed * dt / (body.r + 16);
+      Object.assign(p, radial(body, p.angle, 16));
+      if (jump) {
+        p.planet = -1;
+        p.steer = p.angle;
+        const nx = Math.sin(p.angle), ny = -Math.cos(p.angle);
+        p.vx = nx * 481 - ny * p.speed * .78;
+        p.vy = ny * 481 + nx * p.speed * .78;
+      }
+    }
+    if (p.planet < 0) {
+      let ax = 0, ay = 0;
+      for (const body of def.sources) {
+        const dx = body.x - p.x, dy = body.y - p.y;
+        const d = Math.hypot(dx, dy);
+        const gravity = body.mass / Math.max(1, d * d * d);
+        ax += dx * gravity;
+        ay += dy * gravity;
+      }
+      p.vx += (ax + dir * Math.cos(p.steer) * 360) * dt;
+      p.vy += (ay + dir * Math.sin(p.steer) * 360) * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const turn = Math.atan2(-ax, ay) - p.angle;
+      p.angle += Math.atan2(Math.sin(turn), Math.cos(turn)) * .12;
+      for (const [i, body] of def.worlds.entries()) {
+        const dx = p.x - body.x, dy = p.y - body.y;
+        if (Math.hypot(dx, dy) > body.r + 16) continue;
+        p.planet = i;
+        p.angle = Math.atan2(dx, -dy);
+        Object.assign(p, radial(body, p.angle, 16));
+        p.speed = clamp((p.vx * Math.cos(p.angle) + p.vy * Math.sin(p.angle)) * .35, -186, 186);
+        p.vx = p.vy = 0;
+        break;
+      }
+    }
+    const lost = p.x < -14 || p.y < -14 || p.x > W + 14 || p.y > H + 14;
+    const swallowed = def.wells?.some(w => Math.hypot(w.x - p.x, w.y - p.y) < w.r + 11);
+    const hit = def.worlds.some(b => {
+      if (!b.reefs.length || Math.hypot(p.x - b.x, p.y - b.y) > b.r + 28) return false;
+      const angle = Math.atan2(p.x - b.x, b.y - p.y);
+      return b.reefs.some(([mid, span]) => Math.cos(angle - rad(mid)) > Math.cos(rad(span / 2) + 6 / b.r));
+    });
+    if (lost || swallowed || hit) return { player: p, dead: true };
+    stars.forEach((star, i) => {
+      if (Math.hypot(p.x - star.x, p.y - star.y) < 31) p.mask |= 1 << i;
+    });
+    const open = p.mask === (1 << stars.length) - 1;
+    const won = open && p.planet === def.door[0] &&
+      Math.cos(p.angle - rad(def.door[1])) > Math.cos(29 / (def.worlds[p.planet].r + 16));
+    return { player: p, open, won };
+  }
+
+  for (const room of ORBIT) {
+    room.sources = [
+      ...room.worlds.map(b => ({ ...b, mass: 1140 * (b.r + 16) ** 2 })),
+      ...(room.wells || []).map(b => ({ ...b, mass: 230000 * b.r }))
+    ];
+  }
+
+  function setupOrbit(def) {
+    const [i, degrees] = def.door;
+    const centre = radial(def.worlds[i], rad(degrees), 27);
+    return { orbit: true, stars: orbitStars(def), trace: [], open: false,
+      exit: { x: centre.x - 19, y: centre.y - 27, w: 38, h: 54 } };
+  }
+
+  function flyOrbit(dt) {
+    const lvl = game.level, prev = game.player;
+    const dir = Number(input.right) - Number(input.left);
+    const jump = input.queue;
+    input.queue = false;
+    const next = orbitStep(game.def, lvl.stars, prev, dir, jump, dt);
+    const p = game.player = next.player;
+    if (next.dead) { die(); return; }
+    if (p.planet < 0) {
+      if (prev.planet >= 0) { Sound.jump(); lvl.trace.length = 0; }
+      lvl.trace.push({ x: p.x, y: p.y });
+      if (lvl.trace.length > 44) lvl.trace.shift();
+    } else {
+      if (prev.planet < 0) Sound.land();
+      if (lvl.trace.length) lvl.trace.shift();
+    }
+    if (prev.mask !== p.mask) {
+      Sound.key();
+      burst(p.x, p.y, 16, ['#ffffcf', '#ffbd51', '#fff'], { speed: 108 });
+    }
+    lvl.open = next.open;
+    if (next.won) completeRoom();
+  }
 
   const ROOMS = [
     {
@@ -2653,8 +2868,6 @@
     newBest: false,
     practice: false,
     rooms: ROOMS,
-    afterBest: loadBest(GLOW_BEST),
-    encoreBest: loadBest(ENCORE_BEST),
     best: loadBest()
   };
 
@@ -2747,7 +2960,7 @@
   function loadRoom(i) {
     const def = game.rooms[i];
     const pal = makePalette(def.hue, def.mode || 'deep');
-    if (game.rooms === AFTERGLOW) Object.assign(pal, {
+    if (game.rooms === AFTERGLOW || game.rooms === ORBIT) Object.assign(pal, {
       solid: '#14132c', solidTop: '#ac9ddf', solidEdge: '#090c23',
       hazard: '#ff657f', hazardEdge: '#ffb7bb', player: '#fff9df',
       playerOutline: '#1a1031', doorOuter: '#ffe59d', doorInner: '#281e4b',
@@ -2764,10 +2977,14 @@
     game.roomIndex = i;
     game.def = def;
     game.pal = pal;
-    game.level = buildLevel(def);
+    game.level = game.rooms === ORBIT ? setupOrbit(def) : buildLevel(def);
     if (game.rooms === ENCORE) setupEncore([]);
-    game.backdrop = game.rooms === ENCORE ? theatre(def.hue, i) : game.rooms === AFTERGLOW
-      ? nightSky(def.hue, i, def.moonX) : makeBackdrop(pal, def.hue * 131 + i * 977, def);
+    if (game.rooms === ORBIT) game.backdrop = spaceSky(def, i);
+    else if (game.rooms === ENCORE) game.backdrop = theatre(def.hue, i);
+    else if (game.rooms === AFTERGLOW) game.backdrop = nightSky(def.hue, i, def.moonX);
+    else game.backdrop = makeBackdrop(pal, def.hue * 131 + i * 977, def);
+    document.getElementById('btnL').textContent = game.rooms === ORBIT ? '↶' : '←';
+    document.getElementById('btnR').textContent = game.rooms === ORBIT ? '↷' : '→';
     game.floaters = makeFloaters(def.hue * 17 + i * 53);
     game.roomT = 0;
     game.particles = [];
@@ -2781,6 +2998,13 @@
   }
 
   function resetPlayer() {
+    if (game.rooms === ORBIT) {
+      game.player = orbitStart(game.def);
+      game.level.trace.length = 0;
+      game.level.open = false;
+      input.queue = false;
+      return;
+    }
     const s = game.def.spawn;
     if (game.rooms === AFTERGLOW) {
       const stars = game.def.stars || [];
@@ -2917,7 +3141,7 @@
   }
 
   function scoreKey(rooms) {
-    return rooms === ENCORE ? ENCORE_BEST : rooms === AFTERGLOW ? GLOW_BEST : CLASSIC_BEST;
+    return chapters.find(chapter => chapter.rooms === rooms).key;
   }
 
   function startRun(startIndex = 0, rooms = game.rooms) {
@@ -4005,9 +4229,185 @@
     ctx.restore();
   }
 
+  function disc(g, x, y, r, fill) {
+    g.fillStyle = fill;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+
+  function paintWorld(g, body, style, random) {
+    const { x, y, r, hue } = body;
+    const atmosphere = g.createRadialGradient(x, y, r - 2, x, y, r + 41);
+    atmosphere.addColorStop(0, hsl(hue, 95, 67, .6));
+    atmosphere.addColorStop(1, hsl(hue, 95, 56, 0));
+    disc(g, x, y, r + 41, atmosphere);
+    g.save();
+    g.translate(x, y);
+    g.rotate(-.31);
+    if (style === 1) {
+      for (const scale of [1.28, 1.38, 1.47]) {
+        g.lineWidth = scale === 1.38 ? 7 : 2;
+        g.strokeStyle = hsl(hue + 10, 83, 80, .54);
+        g.beginPath(); g.ellipse(0, 0, r * scale, r * .35, 0, 0, TAU); g.stroke();
+      }
+    }
+    g.save();
+    disc(g, 0, 0, r, hsl(hue, 71, 56));
+    g.clip();
+    if (style === 1) {
+      for (let i = -8; i < 8; i++) {
+        const line = i * r / 8;
+        g.lineWidth = i % 3 ? 3 : r * .17;
+        g.strokeStyle = hsl(hue + i * 2, 83, i % 2 ? 77 : 42, .68);
+        g.beginPath(); g.moveTo(-r, line);
+        g.quadraticCurveTo(0, line + r * .34, r, line); g.stroke();
+      }
+      g.lineWidth = 8; g.strokeStyle = hsl(hue + 10, 83, 83, .8);
+      g.beginPath(); g.ellipse(0, 0, r * 1.38, r * .35, 0, 0, Math.PI); g.stroke();
+    } else if (style === 2) {
+      for (let i = 0; i < 22; i++) {
+        const u = (random() * 2 - 1) * r, v = (random() * 2 - 1) * r, size = r * (.04 + .16 * random());
+        disc(g, u, v + 2.8, size, '#ffffff4a');
+        disc(g, u, v, size, hsl(hue - 6, 63, 39));
+        disc(g, u + 1, v + 2, size * .78, hsl(hue - 6, 63, 47));
+      }
+    } else {
+      for (let i = 0; i < 5; i++) {
+        const u = (random() * 2 - 1) * r, v = (random() * 2 - 1) * r;
+        for (let j = 0; j < 7; j++) {
+          const a = u + (random() - .5) * r * .65, b = v + (random() - .5) * r * .55;
+          disc(g, a, b, r * (.09 + random() * .21), hsl(hue - 33, 69, 66));
+        }
+      }
+      for (let i = 0; i < 14; i++) {
+        g.fillStyle = '#edffff63';
+        g.fillRect((random() * 2 - 1) * r, (random() * 2 - 1) * r, 12 + random() * 33, 2 + random() * 4);
+      }
+    }
+    const shade = g.createRadialGradient(-r * .28, -r * .57, 1, -r * .28, -r * .57, r * 1.7);
+    shade.addColorStop(0, '#fffbd852');
+    shade.addColorStop(.36, '#13255500');
+    shade.addColorStop(.69, '#0b103093');
+    shade.addColorStop(.7, '#100f39c9');
+    shade.addColorStop(1, '#15173a99');
+    disc(g, 0, 0, r, shade);
+    g.restore();
+    g.lineWidth = 3; g.strokeStyle = hsl(hue, 94, 82);
+    g.beginPath(); g.arc(0, 0, r - 1, 0, TAU); g.stroke();
+    g.restore();
+    for (const [mid, span] of body.reefs) {
+      const n = Math.ceil(rad(span) * r / 16);
+      g.fillStyle = '#ff4767'; g.strokeStyle = '#ffb1af'; g.lineWidth = 2;
+      for (let i = 0; i < n; i++) {
+        const a = mid - span / 2 + i * span / n;
+        const left = radial(body, rad(a), -1), right = radial(body, rad(a + span / n), -1);
+        const tip = radial(body, rad(a + span / n / 2), 20);
+        g.beginPath(); g.moveTo(left.x, left.y); g.lineTo(tip.x, tip.y); g.lineTo(right.x, right.y);
+        g.stroke(); g.fill();
+      }
+    }
+  }
+
+  function spaceSky(def, index) {
+    const scene = document.createElement('canvas');
+    scene.width = W * 2; scene.height = H * 2;
+    const g = scene.getContext('2d');
+    g.scale(2, 2);
+    const random = mulberry32(index + 503);
+    g.fillStyle = '#080d25'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 48; i++) {
+      const x = random() * W, y = H * .85 - x * .37 + (random() - .5) * 215;
+      const r = 45 + random() * 214;
+      const haze = g.createRadialGradient(x, y, 2, x, y, r);
+      haze.addColorStop(0, hsl(def.hue + random() * 46, 85, 54, .17));
+      haze.addColorStop(1, hsl(def.hue, 80, 49, 0));
+      disc(g, x, y, r, haze);
+    }
+    for (let i = 0; i < 490; i++) {
+      const x = random() * W, y = random() * H;
+      const size = .35 + random() * 1.15;
+      disc(g, x, y, size, hsl(176 + random() * 120, 84, 89, random() * .72 + .16));
+      if (i % 26 === 0) {
+        g.fillRect(x - 3, y - .5, 6, 1);
+        g.fillRect(x - .5, y - 4, 1, 8);
+      }
+    }
+    def.worlds.forEach((b, i) => paintWorld(g, b, (i + index) % 3, random));
+    return scene;
+  }
+
+  function drawOrbit(lvl) {
+    const p = game.player, def = game.def;
+    ctx.save();
+    for (const well of def.wells || []) {
+      const { x, y, r } = well;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-.31);
+      ctx.shadowColor = '#fb6999'; ctx.shadowBlur = 18;
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = ['#ff78ae', '#ffb976', '#fff7ad'][i];
+        ctx.lineWidth = 2 + i;
+        const a = game.roomT * (1.4 + i * .5);
+        ctx.beginPath(); ctx.ellipse(0, 0, r * (2.4 - .45 * i), r * (.55 + i * .19), 0, a, a + 5.7); ctx.stroke();
+      }
+      disc(ctx, 0, 0, r + 3, '#ffc39b');
+      disc(ctx, 0, 0, r, '#050319');
+      ctx.restore();
+    }
+    const door = { x: -19, y: -54, w: 38, h: 54 };
+    const bearing = rad(def.door[1]), foot = radial(def.worlds[def.door[0]], bearing, 0);
+    ctx.save(); ctx.translate(foot.x, foot.y); ctx.rotate(bearing);
+    if (lvl.open) drawDoorGlow(door, game.pal);
+    drawDoor(door, game.pal);
+    if (!lvl.open) drawLock(door);
+    ctx.restore();
+    lvl.stars.forEach(({ x, y }, i) => {
+      if (p.mask & (1 << i)) return;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(.12 * Math.sin(game.roomT * 3 + i));
+      ctx.shadowColor = '#ffb833'; ctx.shadowBlur = 15;
+      ctx.fillStyle = '#ffce49'; ctx.strokeStyle = '#fff7ab'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let j = 0; j < 10; j++) {
+        const r = j % 2 ? 7 : 15;
+        ctx.lineTo(Math.sin(j * TAU / 10) * r, -Math.cos(j * TAU / 10) * r);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    });
+    // The optional projection uses the same forces as the actual flight.
+    if (showHints && p.planet >= 0 && game.state === 'play') {
+      let projected = p;
+      for (let i = 0; i < 110; i++) {
+        const step = orbitStep(def, lvl.stars, projected, Number(input.right) - Number(input.left), i === 0, 1 / 120);
+        projected = step.player;
+        if (step.dead || projected.planet >= 0) break;
+        if (i % 5 === 4) disc(ctx, projected.x, projected.y, 2.6, '#fff6caa8');
+      }
+    }
+    lvl.trace.forEach(({ x, y }, i) => {
+      const t = (i + 1) / lvl.trace.length;
+      disc(ctx, x, y, 4.7 * t, hsl(184 + i, 90, 83, t * .8));
+    });
+    if (game.state !== 'dying') {
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      roundRectPath(-12, -16, 24, 32, 9);
+      ctx.fillStyle = '#fffce1'; ctx.fill();
+      ctx.strokeStyle = '#11142c'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#101735';
+      for (const eye of [-6, 2]) {
+        roundRectPath(eye + 2 * p.facing, -7, 4, 6, 2); ctx.fill();
+      }
+      roundRectPath(-13, 3, 26, 5, 2);
+      ctx.fillStyle = '#ff6b4f'; ctx.fill();
+    }
+    ctx.restore();
+    drawParticles();
+  }
+
   function drawRoomWorld() {
     const pal = game.pal, lvl = game.level;
     ctx.drawImage(game.backdrop, 0, 0, W, H);
+    if (lvl.orbit) { drawOrbit(lvl); return; }
     if (lvl.encore) drawScore(lvl.encore);
     else if (lvl.glow) drawGlow(lvl.glow);
     else drawAmbient(game.floaters, pal, game.roomT);
@@ -4110,6 +4510,18 @@
 
   function drawHint() {
     const pal = game.pal, def = game.def;
+    if (game.level.orbit) {
+      ctx.save();
+      ctx.fillStyle = '#090b23dc';
+      roundRectPath(117, 498, 726, 34, 16);
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff5d4';
+      ctx.font = '700 19px ' + SANS;
+      ctx.fillText(def.hint, 480, 515, 690);
+      ctx.restore();
+      return;
+    }
     if (game.level.encore) {
       ctx.save();
       ctx.fillStyle = '#fff4d6';
@@ -4176,12 +4588,12 @@
   }
 
   function updateMenu() {
-    for (const [button, rooms, best] of [
-      [startBtn, ROOMS, game.best], [afterBtn, AFTERGLOW, game.afterBest],
-      [encoreBtn, ENCORE, game.encoreBest]
-    ]) {
+    for (const { button, rooms, key } of chapters) {
+      const best = loadBest(key);
       button.querySelector('.roomCount').textContent = rooms.length + ' rooms';
-      button.querySelector('.best').textContent = best === null ? '' : 'Best ' + fmtTime(best);
+      const record = button.querySelector('.best');
+      record.textContent = best === null ? '' : fmtTime(best);
+      record.title = best === null ? '' : 'Best ' + fmtTime(best);
     }
   }
 
@@ -4220,7 +4632,7 @@
 
     ctx.globalAlpha = reveal * 0.75;
     ctx.font = `600 12px ${SANS}`;
-    const modeName = game.rooms === ENCORE ? 'ENCORE' : 'AFTERGLOW';
+    const modeName = chapters.find(c => c.rooms === game.rooms).name.toUpperCase();
     textSpaced(game.rooms !== ROOMS ? `${modeName} · ${game.rooms.length} ROOMS` : 'ONE COLOUR EACH · ONE HUE EVERY FIVE ROOMS', W / 2, 216, 1.8, 'center');
 
     const stats = [
@@ -4263,7 +4675,8 @@
       case 'play':
         game.runTime += dt;
         game.roomT += dt;
-        updatePlayer(dt);
+        if (game.level.orbit) flyOrbit(dt);
+        else updatePlayer(dt);
         break;
       case 'dying':
         game.dyingT += dt;
@@ -4335,22 +4748,17 @@
     }
   }
 
-  const encoreBtn = document.getElementById('encoreBtn');
-  encoreBtn.addEventListener('click', () => {
-    if (game.state === 'title') startRun(0, ENCORE);
-  });
-  const afterBtn = document.getElementById('afterBtn');
-  afterBtn.addEventListener('click', () => {
-    if (game.state === 'title') startRun(0, AFTERGLOW);
-  });
-
-  // Play and replay share the keyboard path.
-  startBtn.addEventListener('click', e => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (game.state === 'title') primaryAction();
-  });
-  startBtn.addEventListener('pointerdown', e => e.stopPropagation());
+  const chapters = [
+    { name: 'classic', rooms: ROOMS, key: CLASSIC_BEST, button: startBtn },
+    { name: 'afterglow', rooms: AFTERGLOW, key: GLOW_BEST, button: document.getElementById('afterBtn') },
+    { name: 'encore', rooms: ENCORE, key: ENCORE_BEST, button: document.getElementById('encoreBtn') },
+    { name: 'orbit', rooms: ORBIT, key: ORBIT_BEST, button: document.getElementById('orbitBtn') }
+  ];
+  for (const { button, rooms } of chapters) {
+    button.addEventListener('click', () => {
+      if (game.state === 'title') startRun(0, rooms);
+    });
+  }
 
   // Victory screen: try again, or return to the main menu.
   winBtn.addEventListener('click', e => {
@@ -4392,8 +4800,6 @@
     game.state = 'title';
     game.rooms = ROOMS;
     game.best = loadBest();
-    game.afterBest = loadBest(GLOW_BEST);
-    game.encoreBest = loadBest(ENCORE_BEST);
     game.transition = null;
     game.reveal = 1;
     input.left = input.right = input.jump = false;
@@ -4406,7 +4812,7 @@
     if (!e.repeat) beginAudio();
     if (game.state === 'title' && (code === 'ArrowLeft' || code === 'ArrowRight')) {
       e.preventDefault();
-      const cards = [startBtn, afterBtn, encoreBtn];
+      const cards = chapters.map(c => c.button);
       const index = Math.max(0, cards.indexOf(document.activeElement));
       cards[clamp(index + (code === 'ArrowLeft' ? -1 : 1), 0, cards.length - 1)].focus();
       return;
@@ -4564,8 +4970,7 @@
 
   const qs = new URLSearchParams(location.search);
   const startParam = qs.get('room');
-  const chapter = qs.get('chapter') === 'encore' ? ENCORE :
-    qs.get('chapter') === 'afterglow' ? AFTERGLOW : ROOMS;
+  const chapter = chapters.find(c => c.name === qs.get('chapter'))?.rooms || ROOMS;
   if (startParam !== null || chapter !== ROOMS) {
     const n = clamp(parseInt(startParam, 10) || 0, 0, chapter.length - 1);
     startRun(n, chapter);

@@ -1,6 +1,6 @@
 # Rainbow Rooms
 
-A single-screen platformer with three ways to play. **Classic** starts 45 rooms in nine colour chapters. **Afterglow** starts 15 night rooms where your last jump becomes a bridge. **Encore** adds eight rooms where you play alongside recordings of yourself.
+A single-screen platformer with four ways to play. **Classic** starts 45 rooms in nine colour chapters. **Afterglow** starts 15 night rooms where your last jump becomes a bridge. **Encore** adds eight rooms where you play alongside recordings of yourself. **Orbit** adds eight planetary systems with their own gravity.
 
 Open `index.html` to play any mode. Everything runs in the browser without a build step or downloaded assets. The [original online game](https://roboash.github.io/rainbow-rooms/) is maintained separately.
 
@@ -17,11 +17,11 @@ Best played in a desktop browser. On a phone or tablet, landscape orientation gi
 
 ## Switching modes and hints
 
-Tap a **Classic**, **Afterglow** or **Encore** card to start. On a keyboard, use `←` or `→` to choose, then `Enter` or `Space` to play. Each card shows the room count and your best time once you finish that mode.
+Choose **Classic**, **Afterglow**, **Encore** or **Orbit** on the title screen. On a keyboard, use `←` or `→` to choose, then `Enter` or `Space` to play. Each card shows the room count and your best time once you finish that mode.
 
 Choose **Quit** during a run or **Back to Main Menu** after a win to switch modes. Switching starts a new run.
 
-**Game hints** starts off. Turn it on from the title or pause screen to see clues in the first three Classic rooms and all Afterglow and Encore rooms. The browser remembers your choice across modes.
+**Game hints** starts off. Turn it on from the title or pause screen to see clues in the first three Classic rooms and every room in the other modes. The browser remembers your choice across modes.
 
 ## Controls
 
@@ -29,8 +29,8 @@ Choose **Quit** during a run or **Back to Main Menu** after a win to switch mode
 | --- | --- |
 | Move | `←` `→` or `A` `D` |
 | Jump | `Space`, `W`, or `↑` |
-| Short hop | tap jump briefly — hold longer for a higher jump |
-| Restart room | `R` in Classic and Afterglow, `T` in Encore |
+| Short hop | Tap jump briefly. Orbit uses a fixed launch speed. |
+| Restart room | `R` in Classic, Afterglow and Orbit, `T` in Encore |
 | Pause / resume | `Esc`, `P`, or the pause button |
 | Quit to menu | The **Quit** button beside the room number |
 | Mute | `M` |
@@ -83,6 +83,25 @@ Classic and Afterglow keep separate best times. The 15-room chapter starts a fre
 | Refrain | Collect both keys during a three-part duet. |
 | High Wire | Combine a duet, two pads and a suspended step. |
 | Curtain Call | Hold both wings, meet on the bridge and ride a jump. |
+
+## Orbit
+
+[Start Orbit](./index.html?chapter=orbit) or [try Gravity Well](./index.html?chapter=orbit&room=4) in practice. Collect every gold star, then land on the planet with the door and walk through it. Each room resets its stars if you hit a red reef, fall into a gravity well or leave the screen.
+
+- Hold right to run clockwise around a planet, left to run anticlockwise. The touch buttons show the same rotations.
+- Stop and jump to launch straight out from the surface. A running jump carries some sideways speed. Left and right in flight steer along the tangent at takeoff.
+- Every planet and gravity well pulls on you. Turn on **Game hints** for a dotted projection of where a jump would go if you kept the same direction held.
+
+| Room | Challenge |
+| --- | --- |
+| First Light | Cross to the ringed planet and find the star underneath. |
+| Skyhook | Climb to a high moon and launch off the far side. |
+| Red Tide | Pick a landing spot clear of the red reefs. |
+| Homecoming | Visit both outer worlds and return to the starting planet. |
+| Gravity Well | Bend a jump around the dark centre. |
+| Pinwheel | Thread a route between four worlds with reefs on the inner two. |
+| Dark Matter | Bring both stars back past a gravity well. |
+| Grand Tour | Visit all five planets and return to the first. |
 
 ## Classic colour chapters
 
@@ -350,5 +369,6 @@ playwright-cli run-code --filename tests/menu.js
 playwright-cli run-code --filename tests/game.js
 playwright-cli run-code --filename tests/afterglow.js
 playwright-cli run-code --filename tests/encore.js
+playwright-cli run-code --filename tests/orbit.js
 playwright-cli close
 ```
